@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { site } from "@/data/site";
 
 const links = [
@@ -9,8 +9,15 @@ const links = [
   { rotulo: "Stack", href: "#stack" },
 ];
 
-export function MenuMobile() {
-  const [aberto, setAberto] = useState(false);
+// O estado aberto mora no Header, para o cabeçalho não sumir com o menu aberto.
+export function MenuMobile({
+  aberto,
+  aoMudar,
+}: {
+  aberto: boolean;
+  aoMudar: (aberto: boolean) => void;
+}) {
+  const setAberto = aoMudar;
   const botaoRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {

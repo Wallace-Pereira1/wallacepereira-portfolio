@@ -1,11 +1,83 @@
-import Image from "next/image";
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 import { site } from "@/data/site";
 import { BotaoTema } from "./BotaoTema";
 import { MenuMobile } from "./MenuMobile";
 
+// No mobile, o cabeçalho some ao rolar para baixo e volta ao rolar para
+// cima, liberando a tela para leitura. No desktop ele nunca some: a
+// translação só existe abaixo do breakpoint md.
 export function Header() {
+  const [oculto, setOculto] = useState(false);
+  const [menuAberto, setMenuAberto] = useState(false);
+  const [focoDentro, setFocoDentro] = useState(false);
+  const ultimoY = useRef(0);
+  const acumulado = useRef(0);
+  const travado = useRef(false);
+
+  // Com menu aberto ou foco dentro, o cabeçalho fica visível.
+  travado.current = menuAberto || focoDentro;
+
+  useEffect(() => {
+    if (menuAberto || focoDentro) setOculto(false);
+  }, [menuAberto, focoDentro]);
+
+  useEffect(() => {
+    ultimoY.current = window.scrollY;
+    let aguardando = false;
+
+    const aoRolar = () => {
+      if (aguardando) return;
+      aguardando = true;
+      requestAnimationFrame(() => {
+        aguardando = false;
+        const y = window.scrollY;
+        const delta = y - ultimoY.current;
+        ultimoY.current = y;
+
+        // Perto do topo, sempre visível.
+        if (y <= 80) {
+          acumulado.current = 0;
+          setOculto(false);
+          return;
+        }
+        if (travado.current) {
+          acumulado.current = 0;
+          return;
+        }
+        // Histerese: acumula o movimento numa direção e só reage
+        // depois de um limiar, para não piscar com micro movimentos.
+        if (Math.sign(delta) !== Math.sign(acumulado.current)) {
+          acumulado.current = 0;
+        }
+        acumulado.current += delta;
+        if (acumulado.current > 24 && y > 120) {
+          setOculto(true);
+          acumulado.current = 0;
+        } else if (acumulado.current < -24) {
+          setOculto(false);
+          acumulado.current = 0;
+        }
+      });
+    };
+
+    window.addEventListener("scroll", aoRolar, { passive: true });
+    return () => window.removeEventListener("scroll", aoRolar);
+  }, []);
+
   return (
-    <header className="sticky top-0 z-40 border-b border-linha bg-fundo/95 backdrop-blur">
+    <header
+      onFocus={() => setFocoDentro(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+          setFocoDentro(false);
+        }
+      }}
+      className={`sticky top-0 z-40 border-b border-linha bg-fundo/95 backdrop-blur transition-transform duration-300 ease-out motion-reduce:transition-none ${
+        oculto ? "max-md:-translate-y-full" : "translate-y-0"
+      }`}
+    >
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2 sm:px-6 md:flex-nowrap md:py-3">
         <a href="#topo" className="order-1 leading-tight md:order-1">
           <span className="block text-base font-bold tracking-tight">
@@ -21,7 +93,7 @@ export function Header() {
         <div className="order-2 ml-auto md:order-3 md:ml-0">
           <BotaoTema />
         </div>
-        <MenuMobile />
+        <MenuMobile aberto={menuAberto} aoMudar={setMenuAberto} />
         <div className="order-4 hidden items-center gap-2 md:flex md:w-auto">
           <a
             href={site.curriculo}
@@ -38,67 +110,5 @@ export function Header() {
         </div>
       </div>
     </header>
-  );
-}
-
-export function Hero() {
-  return (
-    <section id="topo" className="mx-auto max-w-6xl px-4 pb-8 pt-6 sm:px-6 sm:pb-10 sm:pt-14">
-      <div className="grid items-center gap-6 md:grid-cols-[1.25fr_0.75fr] md:gap-8">
-        <div className="surgir">
-          <p className="font-mono text-[11px] font-medium uppercase tracking-widest text-acento sm:text-xs">
-            {site.disponibilidade}
-          </p>
-          <h1 className="mt-2 text-[clamp(1.7rem,8vw,2rem)] font-extrabold leading-[1.05] tracking-tight sm:mt-3 sm:text-5xl lg:text-6xl">
-            <span className="block whitespace-nowrap">Automatizo o que</span>
-            <span className="block whitespace-nowrap">
-              toma seu <span className="text-acento">tempo</span>.
-            </span>
-          </h1>
-          <p className="mt-3 max-w-xl text-base leading-relaxed text-grafite-suave sm:mt-4 sm:text-lg">
-            {site.subtituloHero}
-          </p>
-          <p className="mt-2 max-w-xl text-base leading-relaxed sm:mt-3">
-            {site.fraseSobre}
-          </p>
-          <div className="mt-5 grid grid-cols-2 gap-2 sm:mt-6 sm:flex sm:gap-3">
-            <a
-              href="#cases"
-              className="flex h-12 items-center justify-center whitespace-nowrap rounded-full bg-primario px-3 text-sm font-semibold text-sobre-primario transition hover:bg-primario-hover sm:px-5"
-            >
-              Ver os cases
-            </a>
-            <a
-              href="#simulacao"
-              className="flex h-12 items-center justify-center whitespace-nowrap rounded-full border border-grafite px-3 text-sm font-semibold transition hover:bg-grafite hover:text-fundo sm:px-5"
-            >
-              Testar a simulação
-            </a>
-          </div>
-        </div>
-        <figure className="relative mx-auto w-full max-w-[15rem] sm:max-w-[17rem] md:max-w-[21rem] lg:max-w-[23rem]">
-          {/* Painel pontilhado atrás da foto, com círculo taupe no canto */}
-          <div
-            aria-hidden="true"
-            className="painel-pontilhado absolute -inset-2 -rotate-2 rounded-[24px]"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute -right-3 -top-3 h-14 w-14 rounded-full bg-acento"
-          />
-          <Image
-            src="/images/wallace.webp"
-            alt={`Foto de ${site.nome} à noite, com a cidade ao fundo`}
-            width={800}
-            height={800}
-            priority
-            className="relative aspect-square w-full rounded-[20px] object-cover"
-          />
-          <figcaption className="relative mt-2 text-center font-mono text-xs text-grafite-suave">
-            {site.nome} · Rio de Janeiro
-          </figcaption>
-        </figure>
-      </div>
-    </section>
   );
 }

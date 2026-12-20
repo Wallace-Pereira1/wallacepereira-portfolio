@@ -1,4 +1,5 @@
-import { Header, Hero } from "@/components/Header";
+import { Header } from "@/components/Header";
+import { Hero } from "@/components/Hero";
 import { Cases, Dores } from "@/components/Cases";
 import { ComoTrabalho, ProjetosExtras, Trajetoria } from "@/components/Secoes";
 import { Stack } from "@/components/Stack";
