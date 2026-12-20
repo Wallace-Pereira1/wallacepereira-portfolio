@@ -180,20 +180,12 @@ export function Cases() {
             tabIndex={c.id === caseAtivo ? 0 : -1}
             onClick={() => selecionarCase(c.id)}
             onKeyDown={(e) => onCaseKeyDown(e, i)}
-            className={`flex h-full min-h-11 w-full items-center justify-center gap-1.5 rounded-full px-2 py-2 text-center text-[13px] leading-tight transition sm:px-3 sm:text-sm lg:text-[15px] ${
+            className={`flex h-full min-h-11 w-full items-center justify-center rounded-full px-2 py-2 text-center text-[13px] leading-tight transition sm:px-3 sm:text-sm lg:text-[15px] ${
               c.id === caseAtivo
                 ? "bg-destaque font-bold text-grafite"
                 : "font-medium text-grafite-suave hover:text-grafite"
             }`}
           >
-            <span
-              aria-hidden="true"
-              className={`shrink-0 font-mono text-[11px] font-medium ${
-                c.id === caseAtivo ? "text-acento" : "text-grafite-suave/70"
-              }`}
-            >
-              {String(i + 1).padStart(2, "0")}
-            </span>
             {rotulosCase[c.id] ?? c.titulo}
           </button>
         ))}

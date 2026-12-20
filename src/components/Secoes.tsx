@@ -11,12 +11,9 @@ export function ComoTrabalho() {
         Como eu trabalho
       </h2>
       <ol className="mt-4 grid gap-3 md:grid-cols-3">
-        {comoTrabalho.map((passo, i) => (
+        {comoTrabalho.map((passo) => (
           <li key={passo.titulo} className="rounded-2xl border border-linha bg-superficie p-4">
-            <span className="font-mono text-sm font-medium text-acento">
-              {String(i + 1).padStart(2, "0")}
-            </span>
-            <h3 className="mt-1 text-base font-bold">{passo.titulo}</h3>
+            <h3 className="text-base font-bold">{passo.titulo}</h3>
             <p className="mt-1 text-sm leading-relaxed text-grafite-suave">
               {passo.texto}
             </p>
