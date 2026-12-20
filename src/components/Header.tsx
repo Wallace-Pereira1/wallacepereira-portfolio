@@ -1,16 +1,17 @@
 import Image from "next/image";
 import { site } from "@/data/site";
 import { BotaoTema } from "./BotaoTema";
+import { MenuMobile } from "./MenuMobile";
 
 export function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-linha bg-fundo/95 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3 sm:px-6 md:flex-nowrap">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2 sm:px-6 md:flex-nowrap md:py-3">
         <a href="#topo" className="order-1 leading-tight md:order-1">
           <span className="block text-base font-bold tracking-tight">
             {site.nome}
           </span>
-          <span className="block text-xs text-grafite-suave">{site.cargo}</span>
+          <span className="hidden text-xs text-grafite-suave md:block">{site.cargo}</span>
         </a>
         <nav aria-label="Principal" className="order-3 hidden gap-5 text-sm font-medium md:order-2 md:flex">
           <a className="hover:text-acento" href="#cases">Cases</a>
@@ -20,7 +21,8 @@ export function Header() {
         <div className="order-2 ml-auto md:order-3 md:ml-0">
           <BotaoTema />
         </div>
-        <div className="order-4 grid w-full grid-cols-2 items-center gap-2 md:order-4 md:flex md:w-auto">
+        <MenuMobile />
+        <div className="order-4 hidden items-center gap-2 md:flex md:w-auto">
           <a
             href={site.curriculo}
             className="flex h-11 items-center justify-center whitespace-nowrap rounded-full border border-grafite px-3 text-sm font-semibold transition hover:bg-grafite hover:text-fundo md:px-4"
