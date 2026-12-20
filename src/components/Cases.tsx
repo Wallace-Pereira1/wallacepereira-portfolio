@@ -37,12 +37,22 @@ const projetos = ordemProjetos
   .map((id) => cases.find((c) => c.id === id))
   .filter((c) => c !== undefined);
 
-// Playground incorporado de cada projeto.
-function PlaygroundDoProjeto({ id }: { id: string }) {
-  if (id === "fechamento-caixa") return <SimFechamento />;
-  if (id === "sac-manager") return <SimSac />;
-  if (id === "agente-imobiliario") return <SimImobiliaria />;
-  return <SimExtrator />;
+// Playground incorporado de cada projeto. O bloco do case (título,
+// descrição e Antes, O que eu fiz, Depois) entra como cabeçalho dentro
+// do layout da simulação, ao lado do playground, sem faixa separada.
+function PlaygroundDoProjeto({
+  id,
+  cabecalho,
+}: {
+  id: string;
+  cabecalho: React.ReactNode;
+}) {
+  if (id === "fechamento-caixa")
+    return <SimFechamento cabecalho={cabecalho} />;
+  if (id === "sac-manager") return <SimSac cabecalho={cabecalho} />;
+  if (id === "agente-imobiliario")
+    return <SimImobiliaria cabecalho={cabecalho} />;
+  return <SimExtrator cabecalho={cabecalho} />;
 }
 
 export function Dores() {
@@ -196,63 +206,75 @@ export function Cases() {
         aria-labelledby={`tab-case-${atual.id}`}
         className="trocar mt-5 rounded-[24px] border border-linha bg-superficie p-5 sm:p-7"
       >
-        <h3 className="text-xl font-bold tracking-tight sm:text-2xl">
-          {atual.titulo}
-        </h3>
-        <p className="mt-1 text-sm leading-relaxed text-grafite-suave sm:text-base">
-          {atual.resumo}
-        </p>
+        <div id="simulacao" className="scroll-mt-24">
+          <PlaygroundDoProjeto
+            key={atual.id}
+            id={atual.id}
+            cabecalho={
+              <div>
+                <h3 className="text-xl font-bold tracking-tight sm:text-2xl">
+                  {atual.titulo}
+                </h3>
+                <p className="mt-1 text-sm leading-relaxed text-grafite-suave sm:text-base">
+                  {atual.resumo}
+                </p>
 
-        <div
-          role="tablist"
-          aria-label={`Fases do case ${atual.titulo}`}
-          className="mt-5 flex flex-wrap gap-x-6 gap-y-1"
-        >
-          {fases.map((f, i) => (
-            <button
-              key={f.id}
-              ref={(el) => {
-                tabRefs.current[i] = el;
-              }}
-              type="button"
-              role="tab"
-              id={`tab-${atual.id}-${f.id}`}
-              aria-selected={fase === f.id}
-              aria-controls={`painel-${atual.id}`}
-              tabIndex={fase === f.id ? 0 : -1}
-              onClick={() => setFase(f.id)}
-              onKeyDown={(e) => onTabKeyDown(e, i)}
-              className={`min-h-11 px-0.5 py-2 text-left text-sm transition ${
-                fase === f.id
-                  ? "font-bold text-grafite"
-                  : "font-medium text-grafite-suave hover:text-grafite"
-              }`}
-            >
-              {f.rotulo}
-              <span
-                aria-hidden="true"
-                className={`mt-1 block h-0.5 rounded-full transition ${
-                  fase === f.id ? "bg-acento" : "bg-transparent"
-                }`}
-              />
-            </button>
-          ))}
+                <div
+                  role="tablist"
+                  aria-label={`Fases do case ${atual.titulo}`}
+                  className="mt-4 flex flex-wrap gap-x-6 gap-y-1"
+                >
+                  {fases.map((f, i) => (
+                    <button
+                      key={f.id}
+                      ref={(el) => {
+                        tabRefs.current[i] = el;
+                      }}
+                      type="button"
+                      role="tab"
+                      id={`tab-${atual.id}-${f.id}`}
+                      aria-selected={fase === f.id}
+                      aria-controls={`painel-${atual.id}`}
+                      tabIndex={fase === f.id ? 0 : -1}
+                      onClick={() => setFase(f.id)}
+                      onKeyDown={(e) => onTabKeyDown(e, i)}
+                      className={`min-h-11 px-0.5 py-2 text-left text-sm transition ${
+                        fase === f.id
+                          ? "font-bold text-grafite"
+                          : "font-medium text-grafite-suave hover:text-grafite"
+                      }`}
+                    >
+                      {f.rotulo}
+                      <span
+                        aria-hidden="true"
+                        className={`mt-1 block h-0.5 rounded-full transition ${
+                          fase === f.id ? "bg-acento" : "bg-transparent"
+                        }`}
+                      />
+                    </button>
+                  ))}
+                </div>
+
+                <div
+                  key={fase}
+                  role="tabpanel"
+                  id={`painel-${atual.id}`}
+                  aria-labelledby={`tab-${atual.id}-${fase}`}
+                  className="trocar mt-3 min-h-24 text-base leading-relaxed lg:min-h-28"
+                >
+                  <p>{textoFase}</p>
+                  {fase === "depois" && !atual.resultado.startsWith("[") && (
+                    <p className="mt-3 font-semibold text-acento">
+                      {atual.resultado}
+                    </p>
+                  )}
+                </div>
+              </div>
+            }
+          />
         </div>
 
-        <div
-          key={fase}
-          role="tabpanel"
-          id={`painel-${atual.id}`}
-          aria-labelledby={`tab-${atual.id}-${fase}`}
-          className="trocar mt-4 min-h-28 text-base leading-relaxed"
-        >
-          <p>{textoFase}</p>
-          {fase === "depois" && !atual.resultado.startsWith("[") && (
-            <p className="mt-3 font-semibold text-acento">{atual.resultado}</p>
-          )}
-        </div>
-
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-linha pt-4">
+        <div className="mt-6 border-t border-linha pt-4">
           <ul aria-label="Stack do case" className="flex flex-wrap gap-2">
             {atual.stack.map((item) => (
               <li
@@ -263,19 +285,6 @@ export function Cases() {
               </li>
             ))}
           </ul>
-          <a
-            href={atual.estudoDeCaso}
-            className="flex min-h-11 items-center text-sm font-semibold text-acento hover:text-acento-forte"
-          >
-            Estudo de caso →
-          </a>
-        </div>
-
-        <div
-          id="simulacao"
-          className="mt-6 scroll-mt-24 border-t border-linha pt-6"
-        >
-          <PlaygroundDoProjeto key={atual.id} id={atual.id} />
         </div>
       </article>
     </section>

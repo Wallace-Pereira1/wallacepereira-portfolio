@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 /* ---------- Telefone de chat reutilizável (fechamento e imobiliária) ---------- */
 
@@ -141,7 +141,7 @@ const caminhoDivergencia: Mensagem[] = [
   { de: "sistema", texto: "Agora bateu com o ERP. Resumo enviado para a gerência, com a correção registrada." },
 ];
 
-export function SimFechamento() {
+export function SimFechamento({ cabecalho }: { cabecalho?: ReactNode }) {
   const [caminho, setCaminho] = useState<"ok" | "divergencia">("ok");
   const [passo, setPasso] = useState(1);
   const mensagens = caminho === "ok" ? caminhoOk : caminhoDivergencia;
@@ -160,8 +160,10 @@ export function SimFechamento() {
   };
 
   return (
-    <div className="grid items-center gap-6 md:grid-cols-2">
-      <div>
+    <div className="grid items-start gap-6 lg:grid-cols-2">
+      <div className="min-w-0">
+        {cabecalho}
+        <div className="mt-5 border-t border-linha pt-5">
         <h3 className="text-xl font-bold tracking-tight sm:text-2xl">
           Teste o fechamento de caixa
         </h3>
@@ -197,6 +199,7 @@ export function SimFechamento() {
             Com divergência
           </button>
         </div>
+        </div>
       </div>
 
       <TelefoneChat
@@ -230,14 +233,6 @@ export function SimFechamento() {
 const statusSac = ["Novo", "Em atendimento", "Aguardando cliente", "Resolvido"] as const;
 type StatusSac = (typeof statusSac)[number];
 
-// Rótulo curto da coluna no mobile, para o título caber em uma linha.
-const rotuloColunaSac: Record<StatusSac, string> = {
-  Novo: "Novo",
-  "Em atendimento": "Atendendo",
-  "Aguardando cliente": "Aguardando",
-  Resolvido: "Resolvido",
-};
-
 type Atendimento = {
   id: number;
   titulo: string;
@@ -255,7 +250,7 @@ const atendimentosIniciais: Atendimento[] = [
   { id: 6, titulo: "Segunda via da nota enviada", responsavel: "Bruno", canal: "E-mail", status: "Resolvido" },
 ];
 
-export function SimSac() {
+export function SimSac({ cabecalho }: { cabecalho?: ReactNode }) {
   const [visao, setVisao] = useState<"kanban" | "planilha">("kanban");
   const [atendimentos, setAtendimentos] = useState<Atendimento[]>(atendimentosIniciais);
 
@@ -285,35 +280,46 @@ export function SimSac() {
 
   return (
     <div>
-      <h3 className="text-xl font-bold tracking-tight sm:text-2xl">
-        Teste o SAC Manager
-      </h3>
-      <p className="mt-2 max-w-2xl text-base leading-relaxed text-grafite-suave">
-        Antes era uma caixa de e-mail só, tudo misturado. Hoje cada
-        atendimento tem status, responsável e histórico, e a equipe
-        enxerga a fila em kanban ou em planilha. Avance um card e troque
-        a visão nos controles abaixo para ver os mesmos atendimentos dos
-        dois jeitos.
-      </p>
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <div className="min-w-0">{cabecalho}</div>
+        <div className="min-w-0 lg:border-l lg:border-linha lg:pl-6">
+          <h3 className="text-xl font-bold tracking-tight sm:text-2xl">
+            Teste o SAC Manager
+          </h3>
+          <p className="mt-2 text-base leading-relaxed text-grafite-suave">
+            Antes era uma caixa de e-mail só, tudo misturado. Hoje cada
+            atendimento tem status, responsável e histórico, e a equipe
+            enxerga a fila em kanban ou em planilha. Avance um card e
+            troque a visão nos controles abaixo para ver os mesmos
+            atendimentos dos dois jeitos.
+          </p>
+        </div>
+      </div>
 
       <p className="mt-4 text-center font-mono text-[11px] text-grafite-suave">
         Simulação com dados fictícios. Nenhum cliente real.
       </p>
 
       {visao === "kanban" ? (
-        <div className="mt-2 grid grid-cols-2 items-start gap-1.5 sm:gap-2 lg:grid-cols-4" aria-label="Quadro kanban de atendimentos">
+        <div
+          className="-mx-1 mt-2 overflow-x-auto px-1 pb-2 [scroll-snap-type:x_proximity] lg:mx-0 lg:overflow-visible lg:px-0 lg:pb-0"
+          aria-label="Quadro kanban de atendimentos, deslize para ver as colunas"
+        >
+          <div className="flex items-start gap-2">
           {statusSac.map((status) => {
             const daColuna = atendimentos.filter((a) => a.status === status);
             return (
-              <div key={status} className="min-w-0 rounded-2xl border border-linha bg-superficie p-1.5 sm:p-2">
-                <p className="flex items-center justify-between gap-1 px-0.5 pb-1.5 text-[10px] font-bold uppercase leading-none tracking-wide sm:px-1 sm:pb-2 sm:text-xs">
-                  <span className="whitespace-nowrap sm:hidden">{rotuloColunaSac[status]}</span>
-                  <span className="hidden whitespace-nowrap sm:inline">{status}</span>
-                  <span className="shrink-0 rounded-full bg-apoio px-1.5 py-0.5 font-mono text-[10px] leading-none sm:px-2 sm:text-[11px]">
+              <div
+                key={status}
+                className="w-[78%] shrink-0 snap-start rounded-2xl border border-linha bg-superficie p-2 sm:w-[46%] lg:w-auto lg:min-w-0 lg:flex-1"
+              >
+                <p className="flex items-center justify-between gap-1 px-1 pb-2 text-[11px] font-bold uppercase leading-none tracking-wide sm:text-xs">
+                  <span className="whitespace-nowrap">{status}</span>
+                  <span className="shrink-0 rounded-full bg-apoio px-2 py-0.5 font-mono text-[11px] leading-none">
                     {daColuna.length}
                   </span>
                 </p>
-                <div className="flex flex-col gap-1.5 sm:gap-2">
+                <div className="flex flex-col gap-2">
                   {daColuna.length === 0 ? (
                     <p className="rounded-xl border border-dashed border-linha px-2 py-3 text-center text-xs text-grafite-suave">
                       Nada aqui
@@ -333,6 +339,7 @@ export function SimSac() {
               </div>
             );
           })}
+          </div>
         </div>
       ) : (
         <div className="mt-2 overflow-x-auto rounded-2xl border border-linha bg-superficie">
@@ -429,7 +436,7 @@ const caminhoHumano: MensagemImovel[] = [
   { de: "humano", texto: "Oi, sou o corretor responsável pelo imóvel. Vi sua dúvida sobre proposta e financiamento, vamos conversar sobre as condições?" },
 ];
 
-export function SimImobiliaria() {
+export function SimImobiliaria({ cabecalho }: { cabecalho?: ReactNode }) {
   const [caminho, setCaminho] = useState<"visita" | "humano">("visita");
   const [passo, setPasso] = useState(1);
   const mensagens = caminho === "visita" ? caminhoVisita : caminhoHumano;
@@ -448,8 +455,10 @@ export function SimImobiliaria() {
   };
 
   return (
-    <div className="grid items-center gap-6 md:grid-cols-2">
-      <div>
+    <div className="grid items-start gap-6 lg:grid-cols-2">
+      <div className="min-w-0">
+        {cabecalho}
+        <div className="mt-5 border-t border-linha pt-5">
         <h3 className="text-xl font-bold tracking-tight sm:text-2xl">
           Teste o agente imobiliário
         </h3>
@@ -484,6 +493,7 @@ export function SimImobiliaria() {
           >
             Chamar humano
           </button>
+        </div>
         </div>
       </div>
 
@@ -529,7 +539,7 @@ const linhasExtraidas: LinhaExtraida[] = [
   { produto: "Rodapé fictício D", variacao: "7 cm", preco: "sem preço na tabela", situacao: "indisponivel" },
 ];
 
-export function SimExtrator() {
+export function SimExtrator({ cabecalho }: { cabecalho?: ReactNode }) {
   const [extraiu, setExtraiu] = useState(false);
   const [revisado, setRevisado] = useState(false);
 
@@ -540,8 +550,10 @@ export function SimExtrator() {
   };
 
   return (
-    <div className="grid items-start gap-6 md:grid-cols-2">
-      <div>
+    <div>
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <div className="min-w-0">{cabecalho}</div>
+        <div className="min-w-0 lg:border-l lg:border-linha lg:pl-6">
         <h3 className="text-xl font-bold tracking-tight sm:text-2xl">
           Teste o extrator de documentos
         </h3>
@@ -575,9 +587,10 @@ export function SimExtrator() {
             Recomeçar
           </button>
         </div>
+        </div>
       </div>
 
-      <div className="rounded-2xl border border-linha bg-superficie p-3">
+      <div className="mt-6 rounded-2xl border border-linha bg-superficie p-3">
         <p className="pb-2 text-center font-mono text-[11px] text-grafite-suave">
           Exemplo com produtos e preços fictícios.
         </p>
