@@ -1,6 +1,5 @@
 import { Header, Hero } from "@/components/Header";
 import { Cases, Dores } from "@/components/Cases";
-import { Simulacao } from "@/components/Simulacao";
 import { ComoTrabalho, ProjetosExtras, Trajetoria } from "@/components/Secoes";
 import { Stack } from "@/components/Stack";
 import { Contato, Footer } from "@/components/Contato";
@@ -16,7 +15,6 @@ export default function Home() {
         <Hero />
         <Dores />
         <Cases />
-        <Simulacao />
         <ComoTrabalho />
         <Trajetoria />
         <ProjetosExtras />

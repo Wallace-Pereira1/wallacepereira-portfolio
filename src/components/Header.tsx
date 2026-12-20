@@ -14,7 +14,6 @@ export function Header() {
         </a>
         <nav aria-label="Principal" className="order-3 hidden gap-5 text-sm font-medium md:order-2 md:flex">
           <a className="hover:text-acento" href="#cases">Cases</a>
-          <a className="hover:text-acento" href="#simulacao">Simulação</a>
           <a className="hover:text-acento" href="#trajetoria">Trajetória</a>
           <a className="hover:text-acento" href="#stack">Stack</a>
         </nav>

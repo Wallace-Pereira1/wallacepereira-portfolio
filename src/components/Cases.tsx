@@ -2,6 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { cases, dores } from "@/data/cases";
+import {
+  SimExtrator,
+  SimFechamento,
+  SimImobiliaria,
+  SimSac,
+} from "@/components/Simulacao";
 
 const fases = [
   { id: "antes", rotulo: "Antes" },
@@ -19,13 +25,25 @@ const rotulosCase: Record<string, string> = {
   "extrator-documentos": "Extrator de documentos",
 };
 
-// Simulação correspondente a cada case, para o link "Experimentar este case".
-const simulacaoDoCase: Record<string, string> = {
-  "agente-imobiliario": "imobiliaria",
-  "sac-manager": "sac",
-  "fechamento-caixa": "fechamento",
-  "extrator-documentos": "extrator",
-};
+// Ordem do seletor único: o mesmo projeto comanda case e playground.
+const ordemProjetos = [
+  "fechamento-caixa",
+  "sac-manager",
+  "agente-imobiliario",
+  "extrator-documentos",
+];
+
+const projetos = ordemProjetos
+  .map((id) => cases.find((c) => c.id === id))
+  .filter((c) => c !== undefined);
+
+// Playground incorporado de cada projeto.
+function PlaygroundDoProjeto({ id }: { id: string }) {
+  if (id === "fechamento-caixa") return <SimFechamento />;
+  if (id === "sac-manager") return <SimSac />;
+  if (id === "agente-imobiliario") return <SimImobiliaria />;
+  return <SimExtrator />;
+}
 
 export function Dores() {
   return (
@@ -62,7 +80,7 @@ export function Dores() {
 }
 
 export function Cases() {
-  const [caseAtivo, setCaseAtivo] = useState(cases[0].id);
+  const [caseAtivo, setCaseAtivo] = useState(projetos[0].id);
   const [fase, setFase] = useState<FaseId>("antes");
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const caseTabRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -79,7 +97,7 @@ export function Cases() {
     return () => window.removeEventListener("abrir-case", abrir);
   }, []);
 
-  const atual = cases.find((c) => c.id === caseAtivo) ?? cases[0];
+  const atual = projetos.find((c) => c.id === caseAtivo) ?? projetos[0];
   const textoFase =
     fase === "antes" ? atual.antes : fase === "fiz" ? atual.fiz : atual.depois;
 
@@ -90,14 +108,14 @@ export function Cases() {
 
   const onCaseKeyDown = (e: React.KeyboardEvent, indice: number) => {
     let proximo: number | null = null;
-    if (e.key === "ArrowRight") proximo = (indice + 1) % cases.length;
+    if (e.key === "ArrowRight") proximo = (indice + 1) % projetos.length;
     if (e.key === "ArrowLeft")
-      proximo = (indice - 1 + cases.length) % cases.length;
+      proximo = (indice - 1 + projetos.length) % projetos.length;
     if (e.key === "Home") proximo = 0;
-    if (e.key === "End") proximo = cases.length - 1;
+    if (e.key === "End") proximo = projetos.length - 1;
     if (proximo !== null) {
       e.preventDefault();
-      selecionarCase(cases[proximo].id);
+      selecionarCase(projetos[proximo].id);
       caseTabRefs.current[proximo]?.focus();
     }
   };
@@ -119,15 +137,19 @@ export function Cases() {
   return (
     <section id="cases" aria-labelledby="cases-titulo" className="mx-auto max-w-6xl scroll-mt-20 px-4 pb-4 pt-8 sm:px-6">
       <h2 id="cases-titulo" className="text-2xl font-bold tracking-tight sm:text-3xl">
-        Cases
+        Cases interativos
       </h2>
+      <p className="mt-2 max-w-2xl text-base leading-relaxed text-grafite-suave">
+        Quatro projetos que eu construí. Escolha um para conhecer o problema
+        e testar a solução no mesmo lugar, com dados fictícios.
+      </p>
 
       <div
         role="tablist"
-        aria-label="Escolher case"
+        aria-label="Escolher projeto"
         className="mt-3 flex flex-wrap items-center gap-x-1 gap-y-1 border-b border-linha pb-3"
       >
-        {cases.map((c, i) => (
+        {projetos.map((c, i) => (
           <button
             key={c.id}
             ref={(el) => {
@@ -232,27 +254,19 @@ export function Cases() {
               </li>
             ))}
           </ul>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <a
-              href="#simulacao"
-              onClick={() =>
-                window.dispatchEvent(
-                  new CustomEvent("abrir-simulacao", {
-                    detail: simulacaoDoCase[atual.id],
-                  }),
-                )
-              }
-              className="flex min-h-11 items-center text-sm font-semibold text-acento hover:text-acento-forte"
-            >
-              Experimentar este case ↓
-            </a>
-            <a
-              href={atual.estudoDeCaso}
-              className="flex min-h-11 items-center text-sm font-semibold text-acento hover:text-acento-forte"
-            >
-              Estudo de caso →
-            </a>
-          </div>
+          <a
+            href={atual.estudoDeCaso}
+            className="flex min-h-11 items-center text-sm font-semibold text-acento hover:text-acento-forte"
+          >
+            Estudo de caso →
+          </a>
+        </div>
+
+        <div
+          id="simulacao"
+          className="mt-6 scroll-mt-24 border-t border-linha pt-6"
+        >
+          <PlaygroundDoProjeto key={atual.id} id={atual.id} />
         </div>
       </article>
     </section>

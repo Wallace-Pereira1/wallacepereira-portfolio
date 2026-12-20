@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 /* ---------- Telefone de chat reutilizável (fechamento e imobiliária) ---------- */
 
@@ -141,7 +141,7 @@ const caminhoDivergencia: Mensagem[] = [
   { de: "sistema", texto: "Agora bateu com o ERP. Resumo enviado para a gerência, com a correção registrada." },
 ];
 
-function SimFechamento() {
+export function SimFechamento() {
   const [caminho, setCaminho] = useState<"ok" | "divergencia">("ok");
   const [passo, setPasso] = useState(1);
   const mensagens = caminho === "ok" ? caminhoOk : caminhoDivergencia;
@@ -247,7 +247,7 @@ const atendimentosIniciais: Atendimento[] = [
   { id: 6, titulo: "Segunda via da nota enviada", responsavel: "Bruno", canal: "E-mail", status: "Resolvido" },
 ];
 
-function SimSac() {
+export function SimSac() {
   const [visao, setVisao] = useState<"kanban" | "planilha">("kanban");
   const [atendimentos, setAtendimentos] = useState<Atendimento[]>(atendimentosIniciais);
 
@@ -277,45 +277,16 @@ function SimSac() {
 
   return (
     <div>
-      <div className="grid items-start gap-6 md:grid-cols-2">
-        <div>
-          <h3 className="text-xl font-bold tracking-tight sm:text-2xl">
-            Teste o SAC Manager
-          </h3>
-          <p className="mt-2 text-base leading-relaxed text-grafite-suave">
-            Antes era uma caixa de e-mail só, tudo misturado. Hoje cada
-            atendimento tem status, responsável e histórico, e a equipe
-            enxerga a fila em kanban ou em planilha. Avance um card e troque
-            a visão para ver os mesmos atendimentos dos dois jeitos.
-          </p>
-        </div>
-        <div className="grid grid-cols-2 gap-2" role="group" aria-label="Visão do SAC Manager">
-          <button
-            type="button"
-            aria-pressed={visao === "kanban"}
-            onClick={() => setVisao("kanban")}
-            className={`flex h-11 w-full items-center justify-center whitespace-nowrap rounded-full px-2 text-sm font-semibold transition ${
-              visao === "kanban"
-                ? "bg-acento text-sobre-acento"
-                : "border border-grafite hover:bg-grafite hover:text-fundo"
-            }`}
-          >
-            Kanban
-          </button>
-          <button
-            type="button"
-            aria-pressed={visao === "planilha"}
-            onClick={() => setVisao("planilha")}
-            className={`flex h-11 w-full items-center justify-center whitespace-nowrap rounded-full px-2 text-sm font-semibold transition ${
-              visao === "planilha"
-                ? "bg-primario text-sobre-primario"
-                : "border border-grafite hover:bg-grafite hover:text-fundo"
-            }`}
-          >
-            Planilha
-          </button>
-        </div>
-      </div>
+      <h3 className="text-xl font-bold tracking-tight sm:text-2xl">
+        Teste o SAC Manager
+      </h3>
+      <p className="mt-2 max-w-2xl text-base leading-relaxed text-grafite-suave">
+        Antes era uma caixa de e-mail só, tudo misturado. Hoje cada
+        atendimento tem status, responsável e histórico, e a equipe
+        enxerga a fila em kanban ou em planilha. Avance um card e troque
+        a visão nos controles abaixo para ver os mesmos atendimentos dos
+        dois jeitos.
+      </p>
 
       <p className="mt-4 text-center font-mono text-[11px] text-grafite-suave">
         Simulação com dados fictícios. Nenhum cliente real.
@@ -388,13 +359,43 @@ function SimSac() {
         </div>
       )}
 
-      <button
-        type="button"
-        onClick={() => setAtendimentos(atendimentosIniciais)}
-        className="mx-auto mt-4 flex min-h-11 items-center justify-center rounded-full border border-grafite px-5 text-sm font-semibold transition hover:bg-grafite hover:text-fundo"
+      <div
+        className="mt-4 flex flex-wrap items-center justify-center gap-2"
+        role="group"
+        aria-label="Controles da simulação do SAC Manager"
       >
-        Recomeçar a simulação
-      </button>
+        <button
+          type="button"
+          aria-pressed={visao === "kanban"}
+          onClick={() => setVisao("kanban")}
+          className={`flex h-11 items-center justify-center whitespace-nowrap rounded-full px-5 text-sm font-semibold transition ${
+            visao === "kanban"
+              ? "bg-acento text-sobre-acento"
+              : "border border-grafite hover:bg-grafite hover:text-fundo"
+          }`}
+        >
+          Kanban
+        </button>
+        <button
+          type="button"
+          aria-pressed={visao === "planilha"}
+          onClick={() => setVisao("planilha")}
+          className={`flex h-11 items-center justify-center whitespace-nowrap rounded-full px-5 text-sm font-semibold transition ${
+            visao === "planilha"
+              ? "bg-primario text-sobre-primario"
+              : "border border-grafite hover:bg-grafite hover:text-fundo"
+          }`}
+        >
+          Planilha
+        </button>
+        <button
+          type="button"
+          onClick={() => setAtendimentos(atendimentosIniciais)}
+          className="flex min-h-11 items-center justify-center whitespace-nowrap rounded-full border border-grafite px-5 text-sm font-semibold transition hover:bg-grafite hover:text-fundo"
+        >
+          Recomeçar a simulação
+        </button>
+      </div>
     </div>
   );
 }
@@ -419,7 +420,7 @@ const caminhoHumano: MensagemImovel[] = [
   { de: "humano", texto: "Oi, sou o corretor responsável pelo imóvel. Vi sua dúvida sobre proposta e financiamento, vamos conversar sobre as condições?" },
 ];
 
-function SimImobiliaria() {
+export function SimImobiliaria() {
   const [caminho, setCaminho] = useState<"visita" | "humano">("visita");
   const [passo, setPasso] = useState(1);
   const mensagens = caminho === "visita" ? caminhoVisita : caminhoHumano;
@@ -519,7 +520,7 @@ const linhasExtraidas: LinhaExtraida[] = [
   { produto: "Rodapé fictício D", variacao: "7 cm", preco: "sem preço na tabela", situacao: "indisponivel" },
 ];
 
-function SimExtrator() {
+export function SimExtrator() {
   const [extraiu, setExtraiu] = useState(false);
   const [revisado, setRevisado] = useState(false);
 
@@ -624,77 +625,5 @@ function SimExtrator() {
         )}
       </div>
     </div>
-  );
-}
-
-/* ---------- Playground: seletor de simulações ---------- */
-
-const simulacoes = [
-  { id: "fechamento", rotulo: "Fechamento de caixa" },
-  { id: "sac", rotulo: "SAC Manager" },
-  { id: "imobiliaria", rotulo: "Agente imobiliário" },
-  { id: "extrator", rotulo: "Extrator de documentos" },
-] as const;
-
-type SimulacaoId = (typeof simulacoes)[number]["id"];
-
-export function Simulacao() {
-  const [ativa, setAtiva] = useState<SimulacaoId>("fechamento");
-
-  // Link "Experimentar este case" nos Cases seleciona a simulação do projeto.
-  useEffect(() => {
-    const abrir = (e: Event) => {
-      const id = (e as CustomEvent<string>).detail;
-      if (simulacoes.some((s) => s.id === id)) {
-        setAtiva(id as SimulacaoId);
-      }
-    };
-    window.addEventListener("abrir-simulacao", abrir);
-    return () => window.removeEventListener("abrir-simulacao", abrir);
-  }, []);
-
-  return (
-    <section
-      id="simulacao"
-      aria-labelledby="simulacao-titulo"
-      className="mx-auto max-w-6xl scroll-mt-20 px-4 pb-8 pt-10 sm:px-6"
-    >
-      <h2 id="simulacao-titulo" className="text-2xl font-bold tracking-tight sm:text-3xl">
-        Experimente na prática
-      </h2>
-      <p className="mt-2 max-w-2xl text-base leading-relaxed text-grafite-suave">
-        Quatro sistemas que eu construí, em versão de brincadeira para você
-        mexer. Escolha uma simulação e teste o fluxo com dados fictícios.
-      </p>
-
-      <div
-        className="mt-4 grid grid-cols-2 gap-2 lg:grid-cols-4"
-        role="group"
-        aria-label="Escolher simulação"
-      >
-        {simulacoes.map((s) => (
-          <button
-            key={s.id}
-            type="button"
-            aria-pressed={ativa === s.id}
-            onClick={() => setAtiva(s.id)}
-            className={`flex min-h-11 w-full items-center justify-center rounded-full px-2 py-2 text-center text-sm font-semibold leading-tight transition ${
-              ativa === s.id
-                ? "bg-primario text-sobre-primario"
-                : "border border-grafite hover:bg-grafite hover:text-fundo"
-            }`}
-          >
-            {s.rotulo}
-          </button>
-        ))}
-      </div>
-
-      <div className="mt-6">
-        {ativa === "fechamento" && <SimFechamento />}
-        {ativa === "sac" && <SimSac />}
-        {ativa === "imobiliaria" && <SimImobiliaria />}
-        {ativa === "extrator" && <SimExtrator />}
-      </div>
-    </section>
   );
 }
