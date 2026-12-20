@@ -11,6 +11,22 @@ const fases = [
 
 type FaseId = (typeof fases)[number]["id"];
 
+// Rótulo curto para a navegação textual dos cases.
+const rotulosCase: Record<string, string> = {
+  "agente-imobiliario": "Agente imobiliário",
+  "sac-manager": "SAC Manager",
+  "fechamento-caixa": "Fechamento de caixa",
+  "extrator-documentos": "Extrator de documentos",
+};
+
+// Simulação correspondente a cada case, para o link "Experimentar este case".
+const simulacaoDoCase: Record<string, string> = {
+  "agente-imobiliario": "imobiliaria",
+  "sac-manager": "sac",
+  "fechamento-caixa": "fechamento",
+  "extrator-documentos": "extrator",
+};
+
 export function Dores() {
   return (
     <section aria-labelledby="dores-titulo" className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
@@ -49,6 +65,7 @@ export function Cases() {
   const [caseAtivo, setCaseAtivo] = useState(cases[0].id);
   const [fase, setFase] = useState<FaseId>("antes");
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const caseTabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   useEffect(() => {
     const abrir = (e: Event) => {
@@ -66,6 +83,25 @@ export function Cases() {
   const textoFase =
     fase === "antes" ? atual.antes : fase === "fiz" ? atual.fiz : atual.depois;
 
+  const selecionarCase = (id: string) => {
+    setCaseAtivo(id);
+    setFase("antes");
+  };
+
+  const onCaseKeyDown = (e: React.KeyboardEvent, indice: number) => {
+    let proximo: number | null = null;
+    if (e.key === "ArrowRight") proximo = (indice + 1) % cases.length;
+    if (e.key === "ArrowLeft")
+      proximo = (indice - 1 + cases.length) % cases.length;
+    if (e.key === "Home") proximo = 0;
+    if (e.key === "End") proximo = cases.length - 1;
+    if (proximo !== null) {
+      e.preventDefault();
+      selecionarCase(cases[proximo].id);
+      caseTabRefs.current[proximo]?.focus();
+    }
+  };
+
   const onTabKeyDown = (e: React.KeyboardEvent, indice: number) => {
     let proximo: number | null = null;
     if (e.key === "ArrowRight") proximo = (indice + 1) % fases.length;
@@ -81,39 +117,54 @@ export function Cases() {
   };
 
   return (
-    <section id="cases" aria-labelledby="cases-titulo" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-8 sm:px-6">
+    <section id="cases" aria-labelledby="cases-titulo" className="mx-auto max-w-6xl scroll-mt-20 px-4 pb-4 pt-8 sm:px-6">
       <h2 id="cases-titulo" className="text-2xl font-bold tracking-tight sm:text-3xl">
         Cases
       </h2>
 
       <div
-        role="group"
+        role="tablist"
         aria-label="Escolher case"
-        className="mt-4 grid grid-cols-2 gap-2 lg:grid-cols-4"
+        className="mt-3 flex flex-wrap items-center gap-x-1 gap-y-1 border-b border-linha pb-3"
       >
-        {cases.map((c) => (
+        {cases.map((c, i) => (
           <button
             key={c.id}
-            type="button"
-            aria-pressed={c.id === caseAtivo}
-            onClick={() => {
-              setCaseAtivo(c.id);
-              setFase("antes");
+            ref={(el) => {
+              caseTabRefs.current[i] = el;
             }}
-            className={`rounded-2xl border p-3 text-left text-sm font-semibold transition ${
+            type="button"
+            role="tab"
+            id={`tab-case-${c.id}`}
+            aria-selected={c.id === caseAtivo}
+            aria-controls={`case-${c.id}`}
+            tabIndex={c.id === caseAtivo ? 0 : -1}
+            onClick={() => selecionarCase(c.id)}
+            onKeyDown={(e) => onCaseKeyDown(e, i)}
+            className={`flex min-h-11 items-baseline gap-1.5 rounded-full px-3 py-2 text-left text-sm transition sm:px-3.5 sm:text-[15px] ${
               c.id === caseAtivo
-                ? "border-acento bg-acento text-sobre-acento"
-                : "border-linha bg-superficie hover:border-acento"
+                ? "bg-destaque font-bold text-grafite"
+                : "font-medium text-grafite-suave hover:text-grafite"
             }`}
           >
-            {c.titulo}
+            <span
+              aria-hidden="true"
+              className={`font-mono text-[11px] font-medium ${
+                c.id === caseAtivo ? "text-acento" : "text-grafite-suave/70"
+              }`}
+            >
+              {String(i + 1).padStart(2, "0")}
+            </span>
+            {rotulosCase[c.id] ?? c.titulo}
           </button>
         ))}
       </div>
 
       <article
         id={`case-${atual.id}`}
-        className="mt-4 rounded-[24px] border border-linha bg-superficie p-4 sm:p-6"
+        role="tabpanel"
+        aria-labelledby={`tab-case-${atual.id}`}
+        className="mt-5 rounded-[24px] border border-linha bg-superficie p-5 sm:p-7"
       >
         <h3 className="text-xl font-bold tracking-tight sm:text-2xl">
           {atual.titulo}
@@ -125,7 +176,7 @@ export function Cases() {
         <div
           role="tablist"
           aria-label={`Fases do case ${atual.titulo}`}
-          className="mt-4 grid grid-cols-3 gap-1 rounded-full border border-linha bg-fundo p-1"
+          className="mt-5 flex flex-wrap gap-x-6 gap-y-1"
         >
           {fases.map((f, i) => (
             <button
@@ -141,13 +192,19 @@ export function Cases() {
               tabIndex={fase === f.id ? 0 : -1}
               onClick={() => setFase(f.id)}
               onKeyDown={(e) => onTabKeyDown(e, i)}
-              className={`min-h-11 rounded-full px-2 text-sm font-semibold transition ${
+              className={`min-h-11 px-0.5 py-2 text-left text-sm transition ${
                 fase === f.id
-                  ? "bg-grafite text-fundo"
-                  : "text-grafite-suave hover:text-grafite"
+                  ? "font-bold text-grafite"
+                  : "font-medium text-grafite-suave hover:text-grafite"
               }`}
             >
               {f.rotulo}
+              <span
+                aria-hidden="true"
+                className={`mt-1 block h-0.5 rounded-full transition ${
+                  fase === f.id ? "bg-acento" : "bg-transparent"
+                }`}
+              />
             </button>
           ))}
         </div>
@@ -175,12 +232,27 @@ export function Cases() {
               </li>
             ))}
           </ul>
-          <a
-            href={atual.estudoDeCaso}
-            className="text-sm font-semibold text-acento hover:text-acento-forte"
-          >
-            Estudo de caso →
-          </a>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <a
+              href="#simulacao"
+              onClick={() =>
+                window.dispatchEvent(
+                  new CustomEvent("abrir-simulacao", {
+                    detail: simulacaoDoCase[atual.id],
+                  }),
+                )
+              }
+              className="flex min-h-11 items-center text-sm font-semibold text-acento hover:text-acento-forte"
+            >
+              Experimentar este case ↓
+            </a>
+            <a
+              href={atual.estudoDeCaso}
+              className="flex min-h-11 items-center text-sm font-semibold text-acento hover:text-acento-forte"
+            >
+              Estudo de caso →
+            </a>
+          </div>
         </div>
       </article>
     </section>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 /* ---------- Telefone de chat reutilizável (fechamento e imobiliária) ---------- */
 
@@ -641,14 +641,26 @@ type SimulacaoId = (typeof simulacoes)[number]["id"];
 export function Simulacao() {
   const [ativa, setAtiva] = useState<SimulacaoId>("fechamento");
 
+  // Link "Experimentar este case" nos Cases seleciona a simulação do projeto.
+  useEffect(() => {
+    const abrir = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail;
+      if (simulacoes.some((s) => s.id === id)) {
+        setAtiva(id as SimulacaoId);
+      }
+    };
+    window.addEventListener("abrir-simulacao", abrir);
+    return () => window.removeEventListener("abrir-simulacao", abrir);
+  }, []);
+
   return (
     <section
       id="simulacao"
       aria-labelledby="simulacao-titulo"
-      className="mx-auto max-w-6xl scroll-mt-20 px-4 py-8 sm:px-6"
+      className="mx-auto max-w-6xl scroll-mt-20 px-4 pb-8 pt-10 sm:px-6"
     >
       <h2 id="simulacao-titulo" className="text-2xl font-bold tracking-tight sm:text-3xl">
-        Teste as simulações
+        Experimente na prática
       </h2>
       <p className="mt-2 max-w-2xl text-base leading-relaxed text-grafite-suave">
         Quatro sistemas que eu construí, em versão de brincadeira para você
