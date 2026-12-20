@@ -1,36 +1,139 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 
 /* ---------- Telefone de chat reutilizável (fechamento e imobiliária) ---------- */
 
 type Bolha = { lado: "esquerda" | "direita"; texto: string; alerta?: boolean };
 
+/*
+ * Reprodução automática das conversas: avança mensagem a mensagem, uma
+ * única vez por caminho, quando o telefone entra na tela. Pausa se a aba
+ * perder foco ou a simulação sair da tela, e mostra tudo de uma vez para
+ * quem prefere movimento reduzido.
+ */
+function useChatAutomatico(total: number, caminho: string) {
+  const [passo, setPasso] = useState(1);
+  const [digitando, setDigitando] = useState(false);
+  const [naTela, setNaTela] = useState(false);
+  const [abaVisivel, setAbaVisivel] = useState(true);
+  const [movimentoReduzido, setMovimentoReduzido] = useState(false);
+  const [execucao, setExecucao] = useState(0);
+  const refTelefone = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const consulta = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const atualizar = () => setMovimentoReduzido(consulta.matches);
+    atualizar();
+    consulta.addEventListener("change", atualizar);
+    return () => consulta.removeEventListener("change", atualizar);
+  }, []);
+
+  useEffect(() => {
+    const elemento = refTelefone.current;
+    if (!elemento) return;
+    const observador = new IntersectionObserver(
+      (entradas) => setNaTela(entradas[0]?.isIntersecting ?? false),
+      { threshold: 0.35 },
+    );
+    observador.observe(elemento);
+    return () => observador.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const atualizar = () => setAbaVisivel(!document.hidden);
+    atualizar();
+    document.addEventListener("visibilitychange", atualizar);
+    return () => document.removeEventListener("visibilitychange", atualizar);
+  }, []);
+
+  /* Trocar de caminho ou recomeçar volta ao início da conversa. */
+  useEffect(() => {
+    setDigitando(false);
+    setPasso(movimentoReduzido ? total : 1);
+    // movimentoReduzido fora das dependências de propósito: a troca da
+    // preferência é tratada no efeito de avanço, sem reiniciar a conversa.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [caminho, execucao, total]);
+
+  useEffect(() => {
+    if (passo >= total) {
+      setDigitando(false);
+      return;
+    }
+    if (movimentoReduzido) {
+      setDigitando(false);
+      setPasso(total);
+      return;
+    }
+    if (!naTela || !abaVisivel) {
+      setDigitando(false);
+      return;
+    }
+    setDigitando(true);
+    const temporizador = window.setTimeout(() => {
+      setDigitando(false);
+      setPasso((atual) => Math.min(atual + 1, total));
+    }, 1200);
+    return () => window.clearTimeout(temporizador);
+  }, [passo, total, naTela, abaVisivel, movimentoReduzido]);
+
+  return {
+    passo,
+    digitando,
+    terminou: passo >= total,
+    refTelefone,
+    recomecar: () => setExecucao((atual) => atual + 1),
+  };
+}
+
 function TelefoneChat({
   titulo,
   selo,
   bolhas,
-  textoComposer,
-  rotuloEnviar,
+  digitando,
   terminou,
-  onEnviar,
   onRecomecar,
   rotuloRecomecar,
   aviso,
+  refTelefone,
 }: {
   titulo: string;
   selo: string;
   bolhas: Bolha[];
-  textoComposer: string;
-  rotuloEnviar: string;
+  digitando: boolean;
   terminou: boolean;
-  onEnviar: () => void;
   onRecomecar: () => void;
   rotuloRecomecar: string;
   aviso: string;
+  refTelefone: RefObject<HTMLDivElement | null>;
 }) {
+  const refLista = useRef<HTMLDivElement | null>(null);
+
+  /* A rolagem interna acompanha a última mensagem, sem arrastar a página. */
+  useEffect(() => {
+    const lista = refLista.current;
+    if (!lista) return;
+    const reduzido = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    lista.scrollTo({
+      top: lista.scrollHeight,
+      behavior: reduzido ? "auto" : "smooth",
+    });
+  }, [bolhas.length, digitando]);
+
   return (
-    <div className="mx-auto w-full max-w-[360px] rounded-[36px] border border-linha bg-telefone p-2 shadow-xl">
+    <div
+      ref={refTelefone}
+      className="mx-auto w-full max-w-[360px] rounded-[36px] border border-linha bg-telefone p-2 shadow-xl"
+    >
       <div className="flex h-[480px] flex-col overflow-hidden rounded-[28px] bg-chat-fundo">
         <div className="flex items-center justify-between bg-verde px-4 py-3 text-white">
           <span className="text-sm font-semibold">{titulo}</span>
@@ -39,14 +142,15 @@ function TelefoneChat({
           </span>
         </div>
         <div
+          ref={refLista}
           className="flex flex-1 flex-col gap-2 overflow-y-auto p-3"
-          aria-live="polite"
+          aria-live="off"
           aria-label={`Conversa da simulação: ${titulo}`}
         >
           {bolhas.map((b, i) => (
             <p
               key={i}
-              className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm leading-relaxed ${
+              className={`bolha-chat max-w-[85%] rounded-2xl px-3 py-2 text-sm leading-relaxed ${
                 b.lado === "direita"
                   ? "self-end rounded-br-md bg-bolha-loja"
                   : b.alerta
@@ -57,6 +161,16 @@ function TelefoneChat({
               {b.texto}
             </p>
           ))}
+          {digitando && (
+            <p
+              aria-hidden="true"
+              className="bolha-chat flex items-center gap-1 self-start rounded-2xl rounded-bl-md bg-bolha-sistema px-3 py-3"
+            >
+              <span className="ponto-digitando h-1.5 w-1.5 rounded-full bg-grafite-suave" />
+              <span className="ponto-digitando h-1.5 w-1.5 rounded-full bg-grafite-suave" />
+              <span className="ponto-digitando h-1.5 w-1.5 rounded-full bg-grafite-suave" />
+            </p>
+          )}
         </div>
         <div className="bg-chat-rodape px-3 pb-3 pt-2">
           <p className="pb-2 text-center font-mono text-[11px] text-grafite-suave">
@@ -85,28 +199,20 @@ function TelefoneChat({
               Recomeçar a simulação
             </button>
           ) : (
-            <div className="flex items-end gap-2">
-              <div
-                aria-hidden="true"
-                className="flex min-h-11 flex-1 items-center rounded-[22px] bg-bolha-sistema px-4 py-2 text-sm leading-snug text-grafite shadow-sm"
-              >
-                {textoComposer}
+            /* Barra de mensagem apenas visual: a conversa anda sozinha. */
+            <div aria-hidden="true" className="flex items-end gap-2">
+              <div className="flex min-h-11 flex-1 items-center rounded-[22px] bg-bolha-sistema px-4 py-2 text-sm leading-snug text-grafite-suave shadow-sm">
+                Mensagem
               </div>
-              <button
-                type="button"
-                onClick={onEnviar}
-                aria-label={rotuloEnviar}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-verde text-white shadow-sm transition hover:bg-verde-forte"
-              >
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-verde text-white shadow-sm">
                 <svg
-                  aria-hidden="true"
                   viewBox="0 0 24 24"
                   className="ml-0.5 h-5 w-5"
                   fill="currentColor"
                 >
                   <path d="M3.4 20.4 21.8 12 3.4 3.6l-.01 6.53L14 12 3.39 13.87z" />
                 </svg>
-              </button>
+              </span>
             </div>
           )}
         </div>
@@ -143,20 +249,14 @@ const caminhoDivergencia: Mensagem[] = [
 
 export function SimFechamento({ cabecalho }: { cabecalho?: ReactNode }) {
   const [caminho, setCaminho] = useState<"ok" | "divergencia">("ok");
-  const [passo, setPasso] = useState(1);
   const mensagens = caminho === "ok" ? caminhoOk : caminhoDivergencia;
+  const { passo, digitando, terminou, refTelefone, recomecar } =
+    useChatAutomatico(mensagens.length, caminho);
   const visiveis = mensagens.slice(0, passo);
-  const terminou = passo >= mensagens.length;
-  const proxima = mensagens[passo];
-  const textoComposer = terminou
-    ? "Conversa encerrada"
-    : proxima.de === "loja"
-      ? proxima.texto
-      : "Toque em enviar para continuar";
 
   const trocar = (novo: "ok" | "divergencia") => {
     setCaminho(novo);
-    setPasso(1);
+    recomecar();
   };
 
   return (
@@ -170,8 +270,8 @@ export function SimFechamento({ cabecalho }: { cabecalho?: ReactNode }) {
         <p className="mt-2 text-base leading-relaxed text-grafite-suave">
           É assim que a loja fecha o dia: conversa guiada no WhatsApp, com o
           n8n conferindo cada valor contra o ERP antes de mandar o resumo
-          para a gerência. Teste os dois caminhos, o que bate e o que dá
-          divergência.
+          para a gerência. A conversa roda sozinha, veja os dois caminhos, o
+          que bate e o que dá divergência.
         </p>
         <div className="mt-4 grid grid-cols-2 gap-2" role="group" aria-label="Caminho da simulação do fechamento">
           <button
@@ -210,19 +310,12 @@ export function SimFechamento({ cabecalho }: { cabecalho?: ReactNode }) {
           texto: m.texto,
           alerta: m.de === "alerta",
         }))}
-        textoComposer={textoComposer}
-        rotuloEnviar={
-          terminou
-            ? "Conversa encerrada"
-            : proxima.de === "loja"
-              ? `Enviar mensagem: ${proxima.texto}`
-              : "Enviar e continuar a conversa da simulação"
-        }
+        digitando={digitando}
         terminou={terminou}
-        onEnviar={() => setPasso(passo + 1)}
-        onRecomecar={() => setPasso(1)}
+        onRecomecar={recomecar}
         rotuloRecomecar="Recomeçar a simulação do fechamento de caixa"
         aviso="Simulação com valores fictícios. Nenhum dado real."
+        refTelefone={refTelefone}
       />
     </div>
   );
@@ -438,20 +531,14 @@ const caminhoHumano: MensagemImovel[] = [
 
 export function SimImobiliaria({ cabecalho }: { cabecalho?: ReactNode }) {
   const [caminho, setCaminho] = useState<"visita" | "humano">("visita");
-  const [passo, setPasso] = useState(1);
   const mensagens = caminho === "visita" ? caminhoVisita : caminhoHumano;
+  const { passo, digitando, terminou, refTelefone, recomecar } =
+    useChatAutomatico(mensagens.length, caminho);
   const visiveis = mensagens.slice(0, passo);
-  const terminou = passo >= mensagens.length;
-  const proxima = mensagens[passo];
-  const textoComposer = terminou
-    ? "Conversa encerrada"
-    : proxima.de === "cliente"
-      ? proxima.texto
-      : "Toque em enviar para continuar";
 
   const trocar = (novo: "visita" | "humano") => {
     setCaminho(novo);
-    setPasso(1);
+    recomecar();
   };
 
   return (
@@ -466,7 +553,8 @@ export function SimImobiliaria({ cabecalho }: { cabecalho?: ReactNode }) {
           O cliente manda o link do anúncio ou o endereço, o agente cruza com
           o CRM, responde com os dados do imóvel e ajuda a agendar a visita.
           Quando a conversa pede negociação ou sai do roteiro, ele chama um
-          humano em vez de inventar resposta.
+          humano em vez de inventar resposta. A conversa roda sozinha, veja
+          os dois caminhos.
         </p>
         <div className="mt-4 grid grid-cols-2 gap-2" role="group" aria-label="Caminho da simulação do agente imobiliário">
           <button
@@ -505,19 +593,12 @@ export function SimImobiliaria({ cabecalho }: { cabecalho?: ReactNode }) {
           texto: m.texto,
           alerta: m.de === "humano",
         }))}
-        textoComposer={textoComposer}
-        rotuloEnviar={
-          terminou
-            ? "Conversa encerrada"
-            : proxima.de === "cliente"
-              ? `Enviar mensagem: ${proxima.texto}`
-              : "Enviar e continuar a conversa da simulação"
-        }
+        digitando={digitando}
         terminou={terminou}
-        onEnviar={() => setPasso(passo + 1)}
-        onRecomecar={() => setPasso(1)}
+        onRecomecar={recomecar}
         rotuloRecomecar="Recomeçar a simulação do agente imobiliário"
         aviso="Simulação com imóvel e valores fictícios. Nenhum dado real."
+        refTelefone={refTelefone}
       />
     </div>
   );
