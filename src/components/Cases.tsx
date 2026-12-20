@@ -56,12 +56,13 @@ export function Dores() {
           <a
             key={dor.id}
             href="#cases"
+            aria-label={`${dor.titulo}: abrir o case relacionado e testar a solução`}
             onClick={() =>
               window.dispatchEvent(
                 new CustomEvent("abrir-case", { detail: dor.caseId }),
               )
             }
-            className="group rounded-2xl border border-linha bg-superficie p-4 transition hover:border-acento"
+            className="group rounded-2xl border border-linha bg-superficie p-4 transition duration-200 hover:-translate-y-0.5 hover:border-acento hover:shadow-sm active:translate-y-0"
           >
             <span className="text-base font-bold group-hover:text-acento">
               {dor.titulo}
@@ -69,8 +70,11 @@ export function Dores() {
             <span className="mt-1 block text-sm leading-relaxed text-grafite-suave">
               {dor.texto}
             </span>
-            <span className="mt-3 block text-sm font-semibold text-acento">
-              Ver o case →
+            <span className="mt-3 flex items-center gap-1.5 text-sm font-semibold text-acento">
+              Ver o case e testar
+              <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-0.5">
+                →
+              </span>
             </span>
           </a>
         ))}
@@ -183,10 +187,11 @@ export function Cases() {
       </div>
 
       <article
+        key={atual.id}
         id={`case-${atual.id}`}
         role="tabpanel"
         aria-labelledby={`tab-case-${atual.id}`}
-        className="mt-5 rounded-[24px] border border-linha bg-superficie p-5 sm:p-7"
+        className="trocar mt-5 rounded-[24px] border border-linha bg-superficie p-5 sm:p-7"
       >
         <h3 className="text-xl font-bold tracking-tight sm:text-2xl">
           {atual.titulo}
@@ -232,10 +237,11 @@ export function Cases() {
         </div>
 
         <div
+          key={fase}
           role="tabpanel"
           id={`painel-${atual.id}`}
           aria-labelledby={`tab-${atual.id}-${fase}`}
-          className="mt-4 min-h-28 text-base leading-relaxed"
+          className="trocar mt-4 min-h-28 text-base leading-relaxed"
         >
           <p>{textoFase}</p>
           {fase === "depois" && !atual.resultado.startsWith("[") && (

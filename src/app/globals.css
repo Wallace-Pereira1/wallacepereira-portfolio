@@ -135,12 +135,42 @@ body {
   animation: surgir 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* Troca de projeto e de fase: entrada curta e discreta */
+@keyframes trocar {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.trocar {
+  animation: trocar 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Feedback de toque discreto nos elementos interativos */
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+button:active,
+a:active {
+  transform: translateY(1px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .surgir {
+  .surgir,
+  .trocar {
     animation: none;
+  }
+  button:active,
+  a:active {
+    transform: none;
   }
   *,
   *::before,
