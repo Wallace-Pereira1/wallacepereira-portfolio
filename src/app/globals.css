@@ -1,0 +1,150 @@
+@import "tailwindcss";
+
+@theme {
+  /* Tema claro: creme quente, café quase preto e taupe, sem cor de acento */
+  --color-fundo: #faf7f2;
+  --color-superficie: #fffdf9;
+  --color-grafite: #1c1917;
+  --color-grafite-suave: #5c554e;
+  --color-acento: #6f6252;
+  --color-acento-forte: #5b5043;
+  --color-sobre-acento: #faf7f2;
+  --color-primario: #1c1917;
+  --color-primario-hover: #332e2a;
+  --color-sobre-primario: #faf7f2;
+  --color-linha: #e9e2d6;
+  --color-apoio: #e9e2d6;
+  --color-painel: #e9e2d6;
+  --color-verde: #2f6b52;
+  --color-verde-forte: #24573f;
+  --color-telefone: #26221f;
+  --color-chat-fundo: #e9e2d6;
+  --color-chat-rodape: #f3eee5;
+  --color-bolha-sistema: #fffdf9;
+  --color-bolha-loja: #dce8d8;
+  --color-bolha-alerta: #f1e7da;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+/* Tema escuro: carvão quente, creme e taupe claro, sem cor de acento */
+:root {
+  color-scheme: light;
+  --cor-aneis: rgba(138, 125, 107, 0.22);
+  --cor-pontos: rgba(138, 125, 107, 0.42);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-fundo: #161513;
+  --color-superficie: #201d1a;
+  --color-grafite: #f5f0e8;
+  --color-grafite-suave: #cfc6b8;
+  --color-acento: #b8ab97;
+  --color-acento-forte: #cbbfa9;
+  --color-sobre-acento: #1c1917;
+  --color-primario: #f5f0e8;
+  --color-primario-hover: #e9e2d6;
+  --color-sobre-primario: #1c1917;
+  --color-linha: #38332e;
+  --color-apoio: #332e2a;
+  --color-painel: #29251f;
+  --color-verde: #2e6b52;
+  --color-verde-forte: #24573f;
+  --color-telefone: #0e0d0c;
+  --color-chat-fundo: #1c1a17;
+  --color-chat-rodape: #26221e;
+  --color-bolha-sistema: #2a2621;
+  --color-bolha-loja: #2e4536;
+  --color-bolha-alerta: #332d24;
+  --cor-aneis: rgba(184, 171, 151, 0.2);
+  --cor-pontos: rgba(184, 171, 151, 0.4);
+}
+
+/* Ícone do botão de tema: lua no claro, sol no escuro */
+.icone-sol {
+  display: none;
+}
+:root[data-theme="dark"] .icone-sol {
+  display: block;
+}
+:root[data-theme="dark"] .icone-lua {
+  display: none;
+}
+
+/* Transição discreta entre temas */
+*,
+*::before,
+*::after {
+  transition-property: background-color, border-color, color, fill, stroke;
+  transition-duration: 0.25s;
+  transition-timing-function: ease;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-fundo);
+  color: var(--color-grafite);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Foco visível para navegação por teclado */
+:focus-visible {
+  outline: 3px solid var(--color-acento);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Painel pontilhado atrás da foto do hero */
+.painel-pontilhado {
+  background-color: var(--color-painel);
+  background-image: radial-gradient(
+    var(--cor-pontos) 1.5px,
+    transparent 1.5px
+  );
+  background-size: 14px 14px;
+}
+
+/* Anéis concêntricos no card de contato */
+.aneis-cta {
+  background-image: repeating-radial-gradient(
+    circle at 110% -10%,
+    var(--cor-aneis) 0 2px,
+    transparent 2px 26px
+  );
+}
+
+/* Entrada discreta, com easing suave */
+@keyframes surgir {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.surgir {
+  animation: surgir 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .surgir {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
