@@ -230,6 +230,14 @@ export function SimFechamento() {
 const statusSac = ["Novo", "Em atendimento", "Aguardando cliente", "Resolvido"] as const;
 type StatusSac = (typeof statusSac)[number];
 
+// Rótulo curto da coluna no mobile, para o título caber em uma linha.
+const rotuloColunaSac: Record<StatusSac, string> = {
+  Novo: "Novo",
+  "Em atendimento": "Atendendo",
+  "Aguardando cliente": "Aguardando",
+  Resolvido: "Resolvido",
+};
+
 type Atendimento = {
   id: number;
   titulo: string;
@@ -269,7 +277,7 @@ export function SimSac() {
         type="button"
         onClick={() => avancar(a.id)}
         aria-label={`Avançar "${a.titulo}" para a próxima etapa`}
-        className={`inline-flex min-h-9 items-center justify-center whitespace-nowrap rounded-full border border-grafite px-3 text-xs font-semibold transition hover:bg-grafite hover:text-fundo ${compacto ? "" : "mt-2 w-full"}`}
+        className={`inline-flex min-h-9 items-center justify-center whitespace-nowrap rounded-full border border-grafite px-3 text-xs font-semibold transition hover:bg-grafite hover:text-fundo ${compacto ? "" : "mt-2"}`}
       >
         Avançar
       </button>
@@ -293,18 +301,19 @@ export function SimSac() {
       </p>
 
       {visao === "kanban" ? (
-        <div className="mt-2 grid grid-cols-2 gap-2 lg:grid-cols-4" aria-label="Quadro kanban de atendimentos">
+        <div className="mt-2 grid grid-cols-2 items-start gap-1.5 sm:gap-2 lg:grid-cols-4" aria-label="Quadro kanban de atendimentos">
           {statusSac.map((status) => {
             const daColuna = atendimentos.filter((a) => a.status === status);
             return (
-              <div key={status} className="rounded-2xl border border-linha bg-superficie p-2">
-                <p className="flex items-center justify-between px-1 pb-2 text-xs font-bold uppercase tracking-wide">
-                  {status}
-                  <span className="rounded-full bg-apoio px-2 py-0.5 font-mono text-[11px]">
+              <div key={status} className="min-w-0 rounded-2xl border border-linha bg-superficie p-1.5 sm:p-2">
+                <p className="flex items-center justify-between gap-1 px-0.5 pb-1.5 text-[10px] font-bold uppercase leading-none tracking-wide sm:px-1 sm:pb-2 sm:text-xs">
+                  <span className="whitespace-nowrap sm:hidden">{rotuloColunaSac[status]}</span>
+                  <span className="hidden whitespace-nowrap sm:inline">{status}</span>
+                  <span className="shrink-0 rounded-full bg-apoio px-1.5 py-0.5 font-mono text-[10px] leading-none sm:px-2 sm:text-[11px]">
                     {daColuna.length}
                   </span>
                 </p>
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-1.5 sm:gap-2">
                   {daColuna.length === 0 ? (
                     <p className="rounded-xl border border-dashed border-linha px-2 py-3 text-center text-xs text-grafite-suave">
                       Nada aqui
@@ -312,8 +321,8 @@ export function SimSac() {
                   ) : (
                     daColuna.map((a) => (
                       <article key={a.id} className="rounded-xl border border-linha bg-fundo p-2">
-                        <p className="text-sm font-semibold leading-snug">{a.titulo}</p>
-                        <p className="mt-1 text-xs text-grafite-suave">
+                        <p className="text-[13px] font-semibold leading-snug sm:text-sm">{a.titulo}</p>
+                        <p className="mt-0.5 text-[11px] leading-snug text-grafite-suave sm:mt-1 sm:text-xs">
                           {a.responsavel} · {a.canal}
                         </p>
                         {botaoAvancar(a)}
@@ -327,7 +336,7 @@ export function SimSac() {
         </div>
       ) : (
         <div className="mt-2 overflow-x-auto rounded-2xl border border-linha bg-superficie">
-          <table className="w-full min-w-[560px] text-left text-sm">
+          <table className="w-full min-w-[520px] text-left text-[13px] sm:text-sm">
             <caption className="sr-only">
               Atendimentos fictícios do SAC em visão de planilha
             </caption>
@@ -360,7 +369,7 @@ export function SimSac() {
       )}
 
       <div
-        className="mt-4 flex flex-wrap items-center justify-center gap-2"
+        className="mx-auto mt-4 grid w-full max-w-md grid-cols-2 gap-2 sm:max-w-xl sm:grid-cols-3"
         role="group"
         aria-label="Controles da simulação do SAC Manager"
       >
@@ -368,7 +377,7 @@ export function SimSac() {
           type="button"
           aria-pressed={visao === "kanban"}
           onClick={() => setVisao("kanban")}
-          className={`flex h-11 items-center justify-center whitespace-nowrap rounded-full px-5 text-sm font-semibold transition ${
+          className={`flex h-11 w-full items-center justify-center whitespace-nowrap rounded-full px-2 text-sm font-semibold transition ${
             visao === "kanban"
               ? "bg-acento text-sobre-acento"
               : "border border-grafite hover:bg-grafite hover:text-fundo"
@@ -380,7 +389,7 @@ export function SimSac() {
           type="button"
           aria-pressed={visao === "planilha"}
           onClick={() => setVisao("planilha")}
-          className={`flex h-11 items-center justify-center whitespace-nowrap rounded-full px-5 text-sm font-semibold transition ${
+          className={`flex h-11 w-full items-center justify-center whitespace-nowrap rounded-full px-2 text-sm font-semibold transition ${
             visao === "planilha"
               ? "bg-primario text-sobre-primario"
               : "border border-grafite hover:bg-grafite hover:text-fundo"
@@ -391,7 +400,7 @@ export function SimSac() {
         <button
           type="button"
           onClick={() => setAtendimentos(atendimentosIniciais)}
-          className="flex min-h-11 items-center justify-center whitespace-nowrap rounded-full border border-grafite px-5 text-sm font-semibold transition hover:bg-grafite hover:text-fundo"
+          className="col-span-2 flex h-11 w-full items-center justify-center whitespace-nowrap rounded-full border border-grafite px-2 text-sm font-semibold transition hover:bg-grafite hover:text-fundo sm:col-span-1"
         >
           Recomeçar a simulação
         </button>
@@ -579,7 +588,7 @@ export function SimExtrator() {
         ) : (
           <>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[420px] text-left text-sm">
+              <table className="w-full min-w-[380px] text-left text-[13px] sm:text-sm">
                 <caption className="sr-only">
                   Linhas fictícias extraídas de um PDF de tabela de preços
                 </caption>

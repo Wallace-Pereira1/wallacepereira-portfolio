@@ -115,6 +115,9 @@ export function Cases() {
     if (e.key === "ArrowRight") proximo = (indice + 1) % projetos.length;
     if (e.key === "ArrowLeft")
       proximo = (indice - 1 + projetos.length) % projetos.length;
+    if (e.key === "ArrowDown") proximo = (indice + 2) % projetos.length;
+    if (e.key === "ArrowUp")
+      proximo = (indice - 2 + projetos.length) % projetos.length;
     if (e.key === "Home") proximo = 0;
     if (e.key === "End") proximo = projetos.length - 1;
     if (proximo !== null) {
@@ -151,7 +154,7 @@ export function Cases() {
       <div
         role="tablist"
         aria-label="Escolher projeto"
-        className="mt-3 flex flex-wrap items-center gap-x-1 gap-y-1 border-b border-linha pb-3"
+        className="mt-3 grid auto-rows-fr grid-cols-2 gap-1.5 border-b border-linha pb-3 md:grid-cols-4"
       >
         {projetos.map((c, i) => (
           <button
@@ -167,7 +170,7 @@ export function Cases() {
             tabIndex={c.id === caseAtivo ? 0 : -1}
             onClick={() => selecionarCase(c.id)}
             onKeyDown={(e) => onCaseKeyDown(e, i)}
-            className={`flex min-h-11 items-baseline gap-1.5 rounded-full px-3 py-2 text-left text-sm transition sm:px-3.5 sm:text-[15px] ${
+            className={`flex h-full min-h-11 w-full items-center justify-center gap-1.5 rounded-full px-2 py-2 text-center text-[13px] leading-tight transition sm:px-3 sm:text-sm lg:text-[15px] ${
               c.id === caseAtivo
                 ? "bg-destaque font-bold text-grafite"
                 : "font-medium text-grafite-suave hover:text-grafite"
@@ -175,7 +178,7 @@ export function Cases() {
           >
             <span
               aria-hidden="true"
-              className={`font-mono text-[11px] font-medium ${
+              className={`shrink-0 font-mono text-[11px] font-medium ${
                 c.id === caseAtivo ? "text-acento" : "text-grafite-suave/70"
               }`}
             >
