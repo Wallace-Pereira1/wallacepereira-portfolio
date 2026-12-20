@@ -53,7 +53,8 @@ Todo o texto fica em arquivos de dados, sem precisar mexer nos componentes:
 
 ## Deploy de avaliação
 
-- Vercel: https://portfolio-wallace-novo.vercel.app (projeto novo, separado do site atual)
+- Vercel: https://wallacepereira-portfolio.vercel.app (projeto ligado a este
+  repositório, deploy automático a cada push na branch main)
 - GitHub: https://github.com/Wallace-Pereira1/wallacepereira-portfolio
 
 ## Arquivos binários
