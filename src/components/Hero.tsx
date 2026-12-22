@@ -37,7 +37,7 @@ export function Hero() {
           </div>
         </div>
         <figure className="relative mx-auto w-full max-w-[15rem] sm:max-w-[17rem] md:max-w-[21rem] lg:max-w-[23rem]">
-          {/* Painel pontilhado atrás da foto, com círculo taupe no canto */}
+          {/* Painel pontilhado atrás da foto, com círculo grafite no canto */}
           <div
             aria-hidden="true"
             className="painel-pontilhado absolute -inset-2 -rotate-2 rounded-[24px]"

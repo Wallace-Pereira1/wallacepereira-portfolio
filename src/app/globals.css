@@ -1,66 +1,66 @@
 @import "tailwindcss";
 
 @theme {
-  /* Tema claro: creme quente, café quase preto e taupe, sem cor de acento */
-  --color-fundo: #faf7f2;
-  --color-superficie: #fffdf9;
-  --color-grafite: #1c1917;
-  --color-grafite-suave: #5c554e;
-  --color-acento: #6f6252;
-  --color-acento-forte: #5b5043;
-  --color-sobre-acento: #faf7f2;
-  --color-primario: #1c1917;
-  --color-primario-hover: #332e2a;
-  --color-sobre-primario: #faf7f2;
-  --color-linha: #e9e2d6;
-  --color-apoio: #e9e2d6;
-  --color-destaque: #e9e2d6;
-  --color-painel: #e9e2d6;
+  /* Tema claro Grafite e Gelo: branco gelo, grafite e cinza azulado, sem cor de acento */
+  --color-fundo: #f4f6f8;
+  --color-superficie: #ffffff;
+  --color-grafite: #171b20;
+  --color-grafite-suave: #4b5561;
+  --color-acento: #556270;
+  --color-acento-forte: #3e4a57;
+  --color-sobre-acento: #f4f6f8;
+  --color-primario: #171b20;
+  --color-primario-hover: #2a323b;
+  --color-sobre-primario: #f4f6f8;
+  --color-linha: #d9dee5;
+  --color-apoio: #e6ebf0;
+  --color-destaque: #dce3ea;
+  --color-painel: #e1e7ed;
   --color-verde: #2f6b52;
   --color-verde-forte: #24573f;
-  --color-telefone: #26221f;
-  --color-chat-fundo: #e9e2d6;
-  --color-chat-rodape: #f3eee5;
-  --color-bolha-sistema: #fffdf9;
+  --color-telefone: #1b2128;
+  --color-chat-fundo: #e3e8ee;
+  --color-chat-rodape: #eef2f6;
+  --color-bolha-sistema: #ffffff;
   --color-bolha-loja: #dce8d8;
-  --color-bolha-alerta: #f1e7da;
+  --color-bolha-alerta: #e8edf2;
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 }
 
-/* Tema escuro: carvão quente, creme e taupe claro, sem cor de acento */
+/* Tema escuro Grafite e Gelo: grafite neutro, off-white frio e cinza azulado, sem cor de acento */
 :root {
   color-scheme: light;
-  --cor-aneis: rgba(138, 125, 107, 0.22);
-  --cor-pontos: rgba(138, 125, 107, 0.42);
+  --cor-aneis: rgba(85, 98, 112, 0.22);
+  --cor-pontos: rgba(85, 98, 112, 0.42);
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-fundo: #161513;
-  --color-superficie: #201d1a;
-  --color-grafite: #f5f0e8;
-  --color-grafite-suave: #cfc6b8;
-  --color-acento: #b8ab97;
-  --color-acento-forte: #cbbfa9;
-  --color-sobre-acento: #1c1917;
-  --color-primario: #f5f0e8;
-  --color-primario-hover: #e9e2d6;
-  --color-sobre-primario: #1c1917;
-  --color-linha: #38332e;
-  --color-apoio: #332e2a;
-  --color-destaque: #4a4034;
-  --color-painel: #29251f;
+  --color-fundo: #12161b;
+  --color-superficie: #1a2027;
+  --color-grafite: #eef2f6;
+  --color-grafite-suave: #c2cbd5;
+  --color-acento: #a8b6c3;
+  --color-acento-forte: #c2cfdb;
+  --color-sobre-acento: #12161b;
+  --color-primario: #eef2f6;
+  --color-primario-hover: #dce3ea;
+  --color-sobre-primario: #12161b;
+  --color-linha: #2e3742;
+  --color-apoio: #242d37;
+  --color-destaque: #33404e;
+  --color-painel: #1e2630;
   --color-verde: #2e6b52;
   --color-verde-forte: #24573f;
-  --color-telefone: #0e0d0c;
-  --color-chat-fundo: #1c1a17;
-  --color-chat-rodape: #26221e;
-  --color-bolha-sistema: #2a2621;
+  --color-telefone: #0b0f13;
+  --color-chat-fundo: #151b22;
+  --color-chat-rodape: #202832;
+  --color-bolha-sistema: #252f3a;
   --color-bolha-loja: #2e4536;
-  --color-bolha-alerta: #332d24;
-  --cor-aneis: rgba(184, 171, 151, 0.2);
-  --cor-pontos: rgba(184, 171, 151, 0.4);
+  --color-bolha-alerta: #2a3440;
+  --cor-aneis: rgba(168, 182, 195, 0.2);
+  --cor-pontos: rgba(168, 182, 195, 0.4);
 }
 
 /* Ícone do botão de tema: lua no claro, sol no escuro */
