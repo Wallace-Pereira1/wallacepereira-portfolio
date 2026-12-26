@@ -72,7 +72,7 @@ export const cases: Case[] = [
     id: "fechamento-caixa",
     titulo: "Fechamento de caixa pelo WhatsApp",
     resumo:
-      "Fechamento guiado pelo WhatsApp, com validação automática contra o ERP.",
+      "Fechamento guiado pelo WhatsApp, com validação automática contra o ERP, usado por mais de 10 lojas.",
     antes:
       "No fim do dia, alguém contava as boletas uma a uma e digitava os valores, sem conferência contra o sistema. Erro só aparecia depois, se aparecesse.",
     fiz: "Criei um formulário guiado no WhatsApp para a funcionária fechar o caixa sem contar boletas. O n8n valida o que foi informado cruzando com o ERP e manda um resumo para o grupo da gerência. Se der divergência, o fluxo aponta na hora em vez de deixar passar.",
@@ -80,7 +80,7 @@ export const cases: Case[] = [
       "O fechamento vira uma conversa guiada, conferida contra a fonte oficial, com resumo pronto para quem gerencia.",
     stack: ["n8n", "WhatsApp", "ERP", "Webhooks"],
     estudoDeCaso: "#case-fechamento-caixa",
-    resultado: "[INSERIR RESULTADO]",
+    resultado: "Usado por mais de 10 lojas.",
   },
   {
     id: "extrator-documentos",
