@@ -48,7 +48,7 @@ function Icone({ nome }: { nome: string }) {
       <svg
         viewBox="0 0 24 24"
         aria-hidden="true"
-        className="h-6 w-6 shrink-0"
+        className="h-[22px] w-[22px] shrink-0"
         fill="none"
         stroke="currentColor"
         strokeWidth="1.8"
@@ -62,7 +62,7 @@ function Icone({ nome }: { nome: string }) {
   const icone = iconesOficiais[nome];
   if (!icone) return null;
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-6 w-6 shrink-0" fill="currentColor">
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-[22px] w-[22px] shrink-0" fill="currentColor">
       <path d={icone.path} />
     </svg>
   );
@@ -98,13 +98,13 @@ export function Stack() {
         ))}
       </div>
 
-      <div className="mt-6 grid gap-6 md:grid-cols-2">
+      <div className="mt-6 grid items-stretch gap-3 md:grid-cols-2">
         {frentes.map((frente) => {
           const acesa = filtro === "todas" || filtro === frente.id;
           return (
             <div
               key={frente.id}
-              className={`transition-opacity duration-300 ${acesa ? "opacity-100" : "opacity-35"}`}
+              className={`rounded-2xl border border-linha bg-superficie p-4 transition-opacity duration-300 sm:p-5 ${acesa ? "opacity-100" : "opacity-35"}`}
             >
               <h3
                 className={`text-sm font-bold uppercase tracking-wide ${
@@ -113,13 +113,15 @@ export function Stack() {
               >
                 {frente.nome}
               </h3>
-              <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
+              <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1">
                 {frente.itens.map((item) => (
                   <li
                     key={item.nome}
-                    className="flex items-center gap-2 text-sm font-medium text-grafite transition hover:text-acento"
+                    className="flex min-h-11 items-center gap-2.5 text-sm font-medium leading-tight text-grafite transition hover:text-acento"
                   >
-                    <Icone nome={item.icone} />
+                    <span className="flex w-[22px] shrink-0 items-center justify-center">
+                      <Icone nome={item.icone} />
+                    </span>
                     <span>{item.nome}</span>
                   </li>
                 ))}
