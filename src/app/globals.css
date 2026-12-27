@@ -140,6 +140,21 @@ body {
   animation: trocar 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* Carrossel de projetos: deslize macio entre cartões */
+.trilho-carrossel {
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+/* Modal da simulação: fundo escurecido e entrada curta */
+.modal-simulacao::backdrop {
+  background: rgba(10, 13, 17, 0.62);
+  backdrop-filter: blur(3px);
+}
+.modal-simulacao[open] {
+  animation: surgir 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 /* Bolhas das simulações de chat: entrada curta ao aparecer */
 .bolha-chat {
   animation: trocar 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
