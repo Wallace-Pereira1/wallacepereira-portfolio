@@ -103,7 +103,7 @@ function CartaoProjeto({
       id={`case-${projeto.id}`}
       aria-label={rotulosCase[projeto.id] ?? projeto.titulo}
       aria-hidden={!ativo}
-      className="flex h-full flex-col rounded-[24px] border border-linha bg-superficie p-5 sm:p-7"
+      className="flex h-full w-full min-w-0 flex-col rounded-[24px] border border-linha bg-superficie p-5 sm:p-7"
     >
       <h3 className="text-xl font-bold tracking-tight sm:text-2xl">
         {projeto.titulo}
@@ -112,7 +112,7 @@ function CartaoProjeto({
         {projeto.resumo}
       </p>
 
-      <dl className="mb-6 mt-5 grid gap-4 sm:grid-cols-3 sm:gap-5">
+      <dl className="mb-6 mt-5 grid min-w-0 gap-4 md:grid-cols-3 md:gap-5">
         <div>
           <dt className="text-xs font-bold uppercase tracking-wide text-acento">
             Problema
@@ -144,8 +144,8 @@ function CartaoProjeto({
         </div>
       </dl>
 
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-4 border-t border-linha pt-4">
-        <ul aria-label="Stack do projeto" className="flex flex-wrap gap-2">
+      <div className="mt-auto flex flex-col gap-4 border-t border-linha pt-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <ul aria-label="Stack do projeto" className="flex min-w-0 flex-wrap gap-2">
           {projeto.stack.map((item) => (
             <li
               key={item}
@@ -159,7 +159,7 @@ function CartaoProjeto({
           type="button"
           tabIndex={ativo ? 0 : -1}
           onClick={(e) => onTestar(e.currentTarget)}
-          className="flex h-11 items-center justify-center whitespace-nowrap rounded-full bg-primario px-5 text-sm font-semibold text-sobre-primario transition hover:bg-primario-hover"
+          className="flex h-11 w-full shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-primario px-5 text-sm font-semibold text-sobre-primario transition hover:bg-primario-hover sm:w-auto"
         >
           Testar simulação
         </button>
@@ -302,27 +302,43 @@ function ModalSimulacao({
 
 export function Cases() {
   const [indice, setIndice] = useState(0);
-  const [interagiu, setInteragiu] = useState(false);
   const [pausado, setPausado] = useState(false);
   const [visivel, setVisivel] = useState(false);
   const [modalAberto, setModalAberto] = useState(false);
+  const [arrastoPx, setArrastoPx] = useState(0);
+  const [arrastando, setArrastando] = useState(false);
+  const [retomarEm, setRetomarEm] = useState(0);
   const secaoRef = useRef<HTMLElement | null>(null);
-  const toqueX = useRef<number | null>(null);
   const botaoOrigemRef = useRef<HTMLButtonElement | null>(null);
+  const arrastoRef = useRef<{
+    pointerId: number;
+    inicioX: number;
+    largura: number;
+    moveu: boolean;
+  } | null>(null);
+  const suprimirCliqueRef = useRef(false);
 
   const atual = projetos[indice] ?? projetos[0];
 
-  const irPara = useCallback((proximo: number, manual = true) => {
-    if (manual) setInteragiu(true);
-    setIndice(((proximo % projetos.length) + projetos.length) % projetos.length);
+  // Depois de mexer, o automático só volta após uma pausa confortável.
+  const adiarAutomatico = useCallback(() => {
+    setRetomarEm(Date.now() + 8000);
   }, []);
+
+  const irPara = useCallback(
+    (proximo: number) => {
+      adiarAutomatico();
+      setIndice(((proximo % projetos.length) + projetos.length) % projetos.length);
+    },
+    [adiarAutomatico],
+  );
 
   useEffect(() => {
     const abrir = (e: Event) => {
       const id = (e as CustomEvent<string>).detail;
       const i = projetos.findIndex((c) => c.id === id);
       if (i >= 0) {
-        setInteragiu(true);
+        setRetomarEm(Date.now() + 8000);
         setIndice(i);
       }
     };
@@ -341,22 +357,71 @@ export function Cases() {
     return () => obs.disconnect();
   }, []);
 
-  // Passa sozinho com calma só enquanto ninguém está mexendo: para de
-  // vez na primeira interação e pausa em hover, foco, toque, modal
-  // aberto, aba oculta, fora da tela e movimento reduzido.
+  // Desliza sozinho a cada cerca de 4 segundos só enquanto ninguém está
+  // mexendo: pausa com mouse em cima, foco, arrastando, modal aberto,
+  // aba oculta, fora da tela e movimento reduzido. Depois de arrastar
+  // ou escolher no indicador, espera 8 segundos sem mexer para voltar.
   useEffect(() => {
-    if (interagiu || pausado || modalAberto || !visivel) return;
+    if (pausado || arrastando || modalAberto || !visivel) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t = window.setInterval(() => {
+    const espera = Math.max(4000, retomarEm - Date.now());
+    const t = window.setTimeout(() => {
       if (document.visibilityState !== "visible") return;
       setIndice((i) => (i + 1) % projetos.length);
-    }, 8000);
-    return () => window.clearInterval(t);
-  }, [interagiu, pausado, modalAberto, visivel, indice]);
+    }, espera);
+    return () => window.clearTimeout(t);
+  }, [pausado, arrastando, modalAberto, visivel, indice, retomarEm]);
+
+  const iniciarArrasto = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    // Botão e link continuam clicáveis sem virar arrasto por engano.
+    if ((e.target as HTMLElement).closest("button, a")) return;
+    arrastoRef.current = {
+      pointerId: e.pointerId,
+      inicioX: e.clientX,
+      largura: e.currentTarget.clientWidth || 1,
+      moveu: false,
+    };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const moverArrasto = (e: React.PointerEvent<HTMLDivElement>) => {
+    const arrasto = arrastoRef.current;
+    if (!arrasto || arrasto.pointerId !== e.pointerId) return;
+    let delta = e.clientX - arrasto.inicioX;
+    if (Math.abs(delta) > 6) {
+      arrasto.moveu = true;
+      setArrastando(true);
+    }
+    // Resistência nas pontas, onde não há cartão vizinho para mostrar.
+    const naPonta =
+      (indice === 0 && delta > 0) ||
+      (indice === projetos.length - 1 && delta < 0);
+    if (naPonta) delta *= 0.35;
+    setArrastoPx(Math.max(-arrasto.largura, Math.min(arrasto.largura, delta)));
+  };
+
+  const terminarArrasto = (e: React.PointerEvent<HTMLDivElement>) => {
+    const arrasto = arrastoRef.current;
+    if (!arrasto || arrasto.pointerId !== e.pointerId) return;
+    arrastoRef.current = null;
+    const delta = e.clientX - arrasto.inicioX;
+    const limiar = Math.min(72, Math.max(44, arrasto.largura * 0.16));
+    setArrastando(false);
+    setArrastoPx(0);
+    if (arrasto.moveu) {
+      suprimirCliqueRef.current = true;
+      if (Math.abs(delta) > limiar) {
+        irPara(indice + (delta < 0 ? 1 : -1));
+      } else {
+        adiarAutomatico();
+      }
+    }
+  };
 
   const abrirModal = (botao: HTMLButtonElement) => {
     botaoOrigemRef.current = botao;
-    setInteragiu(true);
+    adiarAutomatico();
     setModalAberto(true);
   };
 
@@ -372,68 +437,51 @@ export function Cases() {
       aria-labelledby="cases-titulo"
       aria-roledescription="carrossel"
       className="mx-auto max-w-6xl scroll-mt-20 px-4 pb-4 pt-8 sm:px-6"
-      onMouseEnter={() => setPausado(true)}
-      onMouseLeave={() => setPausado(false)}
+      onPointerEnter={(e) => {
+        if (e.pointerType === "mouse") setPausado(true);
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType === "mouse") setPausado(false);
+      }}
       onFocus={() => setPausado(true)}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node)) setPausado(false);
       }}
-      onPointerDown={() => setInteragiu(true)}
-      onTouchStart={(e) => {
-        setPausado(true);
-        toqueX.current = e.touches[0]?.clientX ?? null;
-      }}
-      onTouchEnd={(e) => {
-        const inicio = toqueX.current;
-        const fim = e.changedTouches[0]?.clientX;
-        toqueX.current = null;
-        setPausado(false);
-        if (inicio === null || fim === undefined) return;
-        const delta = fim - inicio;
-        if (Math.abs(delta) > 48) irPara(indice + (delta < 0 ? 1 : -1));
-      }}
-      onTouchCancel={() => {
-        toqueX.current = null;
-        setPausado(false);
-      }}
     >
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 id="cases-titulo" className="text-2xl font-bold tracking-tight sm:text-3xl">
-            Projetos
-          </h2>
-          <p className="mt-2 max-w-2xl text-base leading-relaxed text-grafite-suave">
-            Quatro projetos que eu construí. O teste de cada um fica no
-            botão, com dados fictícios, só quando você quiser mexer.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            aria-label="Projeto anterior"
-            onClick={() => irPara(indice - 1)}
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-grafite text-lg font-semibold transition hover:bg-grafite hover:text-fundo"
-          >
-            <span aria-hidden="true">←</span>
-          </button>
-          <button
-            type="button"
-            aria-label="Próximo projeto"
-            onClick={() => irPara(indice + 1)}
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-grafite text-lg font-semibold transition hover:bg-grafite hover:text-fundo"
-          >
-            <span aria-hidden="true">→</span>
-          </button>
-        </div>
-      </div>
+      <h2 id="cases-titulo" className="text-2xl font-bold tracking-tight sm:text-3xl">
+        Projetos
+      </h2>
+      <p className="mt-2 max-w-2xl text-base leading-relaxed text-grafite-suave">
+        Quatro projetos que eu construí. Segure e arraste para passar. O
+        teste de cada um fica no botão, com dados fictícios, só quando
+        você quiser mexer.
+      </p>
 
-      <div className="mt-5 overflow-hidden">
+      <div
+        className={`mt-5 touch-pan-y select-none overflow-hidden ${
+          arrastando ? "cursor-grabbing" : "cursor-grab"
+        }`}
+        onPointerDown={iniciarArrasto}
+        onPointerMove={moverArrasto}
+        onPointerUp={terminarArrasto}
+        onPointerCancel={terminarArrasto}
+        onClickCapture={(e) => {
+          if (suprimirCliqueRef.current) {
+            suprimirCliqueRef.current = false;
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }}
+      >
         <div
           className="trilho-carrossel flex items-stretch"
-          style={{ transform: `translateX(-${indice * 100}%)` }}
+          style={{
+            transform: `translateX(calc(-${indice * 100}% + ${arrastoPx}px))`,
+            transition: arrastando ? "none" : undefined,
+          }}
         >
           {projetos.map((projeto, i) => (
-            <div key={projeto.id} className="w-full shrink-0 px-0.5 py-0.5">
+            <div key={projeto.id} className="flex w-full min-w-0 shrink-0 px-0.5 py-0.5">
               <CartaoProjeto
                 projeto={projeto}
                 ativo={i === indice}

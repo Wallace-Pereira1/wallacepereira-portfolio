@@ -213,3 +213,9 @@ a:active {
     animation-iteration-count: 1 !important;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .trilho-carrossel {
+    transition: none;
+  }
+}
