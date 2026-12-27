@@ -29,7 +29,7 @@ export function Hero() {
               Ver os cases
             </a>
             <a
-              href="#simulacao"
+              href="#cases"
               className="flex h-12 items-center justify-center whitespace-nowrap rounded-full border border-grafite px-3 text-sm font-semibold transition hover:bg-grafite hover:text-fundo sm:px-5"
             >
               Testar a simulação
