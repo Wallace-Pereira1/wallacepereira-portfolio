@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { projetosExtras } from "@/data/cases";
-import { comoTrabalho, trajetoria } from "@/data/trajetoria";
+import { comoTrabalho, cursos, formacoes, trajetoria } from "@/data/trajetoria";
 
 export function ComoTrabalho() {
   return (
@@ -25,15 +25,27 @@ export function ComoTrabalho() {
 }
 
 export function Trajetoria() {
+  const [formacoesAbertas, setFormacoesAbertas] = useState(false);
   return (
     <section
       id="trajetoria"
       aria-labelledby="trajetoria-titulo"
       className="mx-auto max-w-6xl scroll-mt-20 px-4 py-8 sm:px-6"
     >
-      <h2 id="trajetoria-titulo" className="text-2xl font-bold tracking-tight sm:text-3xl">
-        Trajetória
-      </h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="trajetoria-titulo" className="text-2xl font-bold tracking-tight sm:text-3xl">
+          Trajetória
+        </h2>
+        <button
+          type="button"
+          aria-expanded={formacoesAbertas}
+          aria-controls="formacoes-painel"
+          onClick={() => setFormacoesAbertas(!formacoesAbertas)}
+          className="min-h-11 rounded-full border border-grafite px-4 text-sm font-semibold transition hover:bg-grafite hover:text-fundo"
+        >
+          {formacoesAbertas ? "Ocultar formações" : "Ver formações"}
+        </button>
+      </div>
       <ol className="mt-4 divide-y divide-linha border-y border-linha">
         {trajetoria.map((item) => (
           <li key={`${item.empresa}-${item.periodo}`} className="py-4">
@@ -64,6 +76,35 @@ export function Trajetoria() {
           </li>
         ))}
       </ol>
+
+      {formacoesAbertas && (
+        <div id="formacoes-painel" className="trocar mt-5 rounded-[24px] border border-linha bg-superficie p-5 sm:p-7">
+          <h3 className="text-lg font-bold tracking-tight">Formações</h3>
+          <ul className="mt-3 divide-y divide-linha">
+            {formacoes.map((f) => (
+              <li key={`${f.titulo}-${f.instituicao}`} className="py-3 first:pt-0 last:pb-0">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <p className="text-base font-bold">
+                    {f.titulo} · {f.instituicao}
+                  </p>
+                  <span className="font-mono text-xs font-medium text-acento">{f.periodo}</span>
+                </div>
+                <p className="mt-0.5 text-sm text-grafite-suave">{f.local}</p>
+                <p className="mt-1 text-sm leading-relaxed sm:text-base">{f.resumo}</p>
+              </li>
+            ))}
+          </ul>
+          <h3 className="mt-6 text-lg font-bold tracking-tight">Cursos e certificados</h3>
+          <ul className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2">
+            {cursos.map((curso) => (
+              <li key={curso} className="flex gap-2 text-sm leading-relaxed text-grafite-suave">
+                <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-acento" />
+                <span>{curso}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </section>
   );
 }

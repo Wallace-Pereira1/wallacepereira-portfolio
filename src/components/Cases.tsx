@@ -94,16 +94,32 @@ export function Dores() {
 }
 
 export function Cases() {
-  const [caseAtivo, setCaseAtivo] = useState(projetos[0].id);
+  const [indice, setIndice] = useState(0);
   const [fase, setFase] = useState<FaseId>("antes");
+  const [interagiu, setInteragiu] = useState(false);
+  const [pausado, setPausado] = useState(false);
+  const [visivel, setVisivel] = useState(false);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const caseTabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const secaoRef = useRef<HTMLElement | null>(null);
+  const toqueX = useRef<number | null>(null);
+
+  const atual = projetos[indice] ?? projetos[0];
+  const textoFase =
+    fase === "antes" ? atual.antes : fase === "fiz" ? atual.fiz : atual.depois;
+
+  const irPara = (proximo: number, manual = true) => {
+    if (manual) setInteragiu(true);
+    setIndice(((proximo % projetos.length) + projetos.length) % projetos.length);
+    setFase("antes");
+  };
 
   useEffect(() => {
     const abrir = (e: Event) => {
       const id = (e as CustomEvent<string>).detail;
-      if (cases.some((c) => c.id === id)) {
-        setCaseAtivo(id);
+      const i = projetos.findIndex((c) => c.id === id);
+      if (i >= 0) {
+        setInteragiu(true);
+        setIndice(i);
         setFase("antes");
       }
     };
@@ -111,91 +127,105 @@ export function Cases() {
     return () => window.removeEventListener("abrir-case", abrir);
   }, []);
 
-  const atual = projetos.find((c) => c.id === caseAtivo) ?? projetos[0];
-  const textoFase =
-    fase === "antes" ? atual.antes : fase === "fiz" ? atual.fiz : atual.depois;
+  useEffect(() => {
+    const el = secaoRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const obs = new IntersectionObserver(
+      ([entry]) => setVisivel(entry.isIntersecting),
+      { threshold: 0.25 },
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
 
-  const selecionarCase = (id: string) => {
-    setCaseAtivo(id);
-    setFase("antes");
-  };
+  // Avança sozinho só até a primeira interação, e pausa em hover,
+  // foco, toque, fora da tela e movimento reduzido. Assim nunca troca
+  // no meio de quem está testando a simulação.
+  useEffect(() => {
+    if (interagiu || pausado || !visivel) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = window.setInterval(() => {
+      setIndice((i) => (i + 1) % projetos.length);
+      setFase("antes");
+    }, 9000);
+    return () => window.clearInterval(t);
+  }, [interagiu, pausado, visivel, indice]);
 
-  const onCaseKeyDown = (e: React.KeyboardEvent, indice: number) => {
+  const onTabKeyDown = (e: React.KeyboardEvent, i: number) => {
     let proximo: number | null = null;
-    if (e.key === "ArrowRight") proximo = (indice + 1) % projetos.length;
-    if (e.key === "ArrowLeft")
-      proximo = (indice - 1 + projetos.length) % projetos.length;
-    if (e.key === "ArrowDown") proximo = (indice + 2) % projetos.length;
-    if (e.key === "ArrowUp")
-      proximo = (indice - 2 + projetos.length) % projetos.length;
-    if (e.key === "Home") proximo = 0;
-    if (e.key === "End") proximo = projetos.length - 1;
-    if (proximo !== null) {
-      e.preventDefault();
-      selecionarCase(projetos[proximo].id);
-      caseTabRefs.current[proximo]?.focus();
-    }
-  };
-
-  const onTabKeyDown = (e: React.KeyboardEvent, indice: number) => {
-    let proximo: number | null = null;
-    if (e.key === "ArrowRight") proximo = (indice + 1) % fases.length;
-    if (e.key === "ArrowLeft")
-      proximo = (indice - 1 + fases.length) % fases.length;
+    if (e.key === "ArrowRight") proximo = (i + 1) % fases.length;
+    if (e.key === "ArrowLeft") proximo = (i - 1 + fases.length) % fases.length;
     if (e.key === "Home") proximo = 0;
     if (e.key === "End") proximo = fases.length - 1;
     if (proximo !== null) {
       e.preventDefault();
+      setInteragiu(true);
       setFase(fases[proximo].id);
       tabRefs.current[proximo]?.focus();
     }
   };
 
   return (
-    <section id="cases" aria-labelledby="cases-titulo" className="mx-auto max-w-6xl scroll-mt-20 px-4 pb-4 pt-8 sm:px-6">
-      <h2 id="cases-titulo" className="text-2xl font-bold tracking-tight sm:text-3xl">
-        Cases interativos
-      </h2>
-      <p className="mt-2 max-w-2xl text-base leading-relaxed text-grafite-suave">
-        Quatro projetos que eu construí. Escolha um para conhecer o problema
-        e testar a solução no mesmo lugar, com dados fictícios.
-      </p>
-
-      <div
-        role="tablist"
-        aria-label="Escolher projeto"
-        className="mt-3 grid auto-rows-fr grid-cols-2 gap-1.5 border-b border-linha pb-3 md:grid-cols-4"
-      >
-        {projetos.map((c, i) => (
+    <section
+      ref={secaoRef}
+      id="cases"
+      aria-labelledby="cases-titulo"
+      aria-roledescription="carrossel"
+      className="mx-auto max-w-6xl scroll-mt-20 px-4 pb-4 pt-8 sm:px-6"
+      onMouseEnter={() => setPausado(true)}
+      onMouseLeave={() => setPausado(false)}
+      onFocus={() => setPausado(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) setPausado(false);
+      }}
+      onPointerDown={() => setInteragiu(true)}
+      onTouchStart={(e) => {
+        toqueX.current = e.touches[0]?.clientX ?? null;
+      }}
+      onTouchEnd={(e) => {
+        const inicio = toqueX.current;
+        const fim = e.changedTouches[0]?.clientX;
+        toqueX.current = null;
+        if (inicio === null || fim === undefined) return;
+        const delta = fim - inicio;
+        if (Math.abs(delta) > 48) irPara(indice + (delta < 0 ? 1 : -1));
+      }}
+    >
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 id="cases-titulo" className="text-2xl font-bold tracking-tight sm:text-3xl">
+            Cases interativos
+          </h2>
+          <p className="mt-2 max-w-2xl text-base leading-relaxed text-grafite-suave">
+            Quatro projetos que eu construí, passando um de cada vez para
+            conhecer o problema e testar a solução no mesmo lugar, com
+            dados fictícios.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
           <button
-            key={c.id}
-            ref={(el) => {
-              caseTabRefs.current[i] = el;
-            }}
             type="button"
-            role="tab"
-            id={`tab-case-${c.id}`}
-            aria-selected={c.id === caseAtivo}
-            aria-controls={`case-${c.id}`}
-            tabIndex={c.id === caseAtivo ? 0 : -1}
-            onClick={() => selecionarCase(c.id)}
-            onKeyDown={(e) => onCaseKeyDown(e, i)}
-            className={`flex h-full min-h-11 w-full items-center justify-center rounded-full px-2 py-2 text-center text-[13px] leading-tight transition sm:px-3 sm:text-sm lg:text-[15px] ${
-              c.id === caseAtivo
-                ? "bg-destaque font-bold text-grafite"
-                : "font-medium text-grafite-suave hover:text-grafite"
-            }`}
+            aria-label="Projeto anterior"
+            onClick={() => irPara(indice - 1)}
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-grafite text-lg font-semibold transition hover:bg-grafite hover:text-fundo"
           >
-            {rotulosCase[c.id] ?? c.titulo}
+            <span aria-hidden="true">←</span>
           </button>
-        ))}
+          <button
+            type="button"
+            aria-label="Próximo projeto"
+            onClick={() => irPara(indice + 1)}
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-grafite text-lg font-semibold transition hover:bg-grafite hover:text-fundo"
+          >
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
       </div>
 
       <article
         key={atual.id}
         id={`case-${atual.id}`}
-        role="tabpanel"
-        aria-labelledby={`tab-case-${atual.id}`}
+        aria-label={rotulosCase[atual.id] ?? atual.titulo}
         className="trocar mt-5 rounded-[24px] border border-linha bg-superficie p-5 sm:p-7"
       >
         <div id="simulacao" className="scroll-mt-24">
@@ -228,7 +258,10 @@ export function Cases() {
                       aria-selected={fase === f.id}
                       aria-controls={`painel-${atual.id}`}
                       tabIndex={fase === f.id ? 0 : -1}
-                      onClick={() => setFase(f.id)}
+                      onClick={() => {
+                        setInteragiu(true);
+                        setFase(f.id);
+                      }}
                       onKeyDown={(e) => onTabKeyDown(e, i)}
                       className={`min-h-11 px-0.5 py-2 text-left text-sm transition ${
                         fase === f.id
@@ -279,6 +312,29 @@ export function Cases() {
           </ul>
         </div>
       </article>
+
+      <div className="mt-4 flex items-center justify-center gap-2" aria-label="Escolher projeto">
+        {projetos.map((c, i) => (
+          <button
+            key={c.id}
+            type="button"
+            aria-label={`Ver ${rotulosCase[c.id] ?? c.titulo}`}
+            aria-current={i === indice ? "true" : undefined}
+            onClick={() => irPara(i)}
+            className="flex h-11 items-center px-1"
+          >
+            <span
+              aria-hidden="true"
+              className={`block h-2 rounded-full transition-all duration-300 ${
+                i === indice ? "w-8 bg-acento" : "w-2 bg-linha"
+              }`}
+            />
+          </button>
+        ))}
+      </div>
+      <p aria-live="polite" className="sr-only">
+        {rotulosCase[atual.id] ?? atual.titulo}
+      </p>
     </section>
   );
 }

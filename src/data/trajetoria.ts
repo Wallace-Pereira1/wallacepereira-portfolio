@@ -37,23 +37,40 @@ export const trajetoria = [
       "Modernização gradual de sistema legado, com evolução modular das telas.",
     ],
   },
+];
+
+// Formações e cursos, mostrados pelo botão Ver formações na Trajetória.
+// Cursos conferidos no currículo local de Wallace, sem instituição ou
+// data inventada onde a fonte não traz.
+export const formacoes = [
   {
-    empresa: "FORSOFT Academy",
-    cargo: "Bolsista de Desenvolvimento de Software",
+    titulo: "Ciência da Computação, superior completo",
+    instituicao: "Estácio",
+    periodo: "Concluído em dez/2025",
+    local: "Rio de Janeiro, RJ",
+    resumo: "Graduação em Ciência da Computação.",
+  },
+  {
+    titulo: "Bolsista de Desenvolvimento de Software",
+    instituicao: "FORSOFT Academy",
     periodo: "Abr/2021 a dez/2021",
     local: "Rio de Janeiro, RJ",
     resumo:
       "Formação prática em fundamentos de computação, algoritmos, estruturas de dados e desenvolvimento.",
-    detalhes: [],
   },
-  {
-    empresa: "Estácio",
-    cargo: "Ciência da Computação, superior completo",
-    periodo: "Concluído em dez/2025",
-    local: "Rio de Janeiro, RJ",
-    resumo: "Graduação em Ciência da Computação.",
-    detalhes: [],
-  },
+];
+
+export const cursos = [
+  "Modelagem de Dados, Alura, 2025",
+  "Python para Data Science, Alura, 2025",
+  "MySQL, Alura, 2025",
+  "AWS Discovery Day, SAP Education, 2023",
+  "HTML e CSS para Projetos Web, Alura, 49h, set/2025",
+  "Inteligência Artificial, Alura, 44h, nov/2024",
+  "Data Science: Explorando e Analisando Dados, Alura, 10h, set/2025",
+  "Make: automatizando respostas de clientes",
+  "n8n e automação de processos com IA",
+  "Programação para a internet, Estácio",
 ];
 
 export const comoTrabalho = [
