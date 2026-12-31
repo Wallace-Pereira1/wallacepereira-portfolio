@@ -13,7 +13,7 @@ export function CartaoFlutuante() {
   return (
     <div className="cartao-flutuante mx-auto w-full max-w-[17rem] sm:max-w-[19rem] md:max-w-[21rem]">
       <div
-        className={`cartao-interno relative aspect-[4/5] w-full ${
+        className={`cartao-interno relative grid w-full ${
           virado ? "cartao-virado" : ""
         }`}
       >
@@ -24,9 +24,9 @@ export function CartaoFlutuante() {
           aria-hidden={virado}
           tabIndex={virado ? -1 : 0}
           aria-label={`Cartão de ${site.nome}. Toque para virar e ver contato`}
-          className="cartao-face absolute inset-0 flex w-full flex-col overflow-hidden rounded-[24px] border border-linha bg-superficie text-left shadow-[0_18px_40px_rgba(10,13,17,0.18)]"
+          className="cartao-face col-start-1 row-start-1 flex w-full flex-col overflow-hidden rounded-[24px] border border-linha bg-superficie p-4 text-left shadow-[0_18px_40px_rgba(10,13,17,0.18)] sm:p-5"
         >
-          <span className="relative block h-[58%] w-full shrink-0">
+          <span className="relative block aspect-[4/3] w-full shrink-0 overflow-hidden rounded-[8px] sm:rounded-[4px]">
             <Image
               src="/images/wallace.webp"
               alt=""
@@ -36,7 +36,7 @@ export function CartaoFlutuante() {
               className="h-full w-full object-cover"
             />
           </span>
-          <span className="flex flex-1 flex-col p-4 sm:p-5">
+          <span className="flex flex-1 flex-col px-1 pb-1 pt-4 sm:px-0.5">
             <span className="text-xl font-extrabold tracking-tight">
               {site.nome}
             </span>
@@ -44,9 +44,9 @@ export function CartaoFlutuante() {
               Automatizo o trabalho repetitivo da operação, com humano no
               controle quando precisa.
             </span>
-            <span className="mt-auto flex items-center justify-between gap-2 pt-3 font-mono text-[11px] font-medium uppercase tracking-widest text-acento">
-              <span>Rio · remoto ou híbrido</span>
-              <span aria-hidden="true">virar ↻</span>
+            <span className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pt-4 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-acento">
+              <span className="whitespace-nowrap">Rio · remoto/híbrido</span>
+              <span aria-hidden="true" className="whitespace-nowrap">virar ↻</span>
             </span>
           </span>
         </button>
@@ -54,7 +54,7 @@ export function CartaoFlutuante() {
         {/* Verso */}
         <div
           aria-hidden={!virado}
-          className="cartao-face cartao-verso absolute inset-0 flex flex-col overflow-hidden rounded-[24px] border border-linha bg-primario p-4 text-sobre-primario shadow-[0_18px_40px_rgba(10,13,17,0.18)] sm:p-5"
+          className="cartao-face cartao-verso col-start-1 row-start-1 flex flex-col overflow-hidden rounded-[24px] border border-linha bg-primario p-4 text-sobre-primario shadow-[0_18px_40px_rgba(10,13,17,0.18)] sm:p-5"
         >
           <p className="font-mono text-[11px] font-medium uppercase tracking-widest text-sobre-primario/70">
             fora do código
@@ -63,12 +63,12 @@ export function CartaoFlutuante() {
             Chá em vez de café, Totoro na prateleira e quatro calopsitas
             fazendo barulho em casa.
           </p>
-          <ul className="mt-4 space-y-1.5 text-sm font-semibold">
+          <ul className="mb-5 mt-5 space-y-2 text-sm font-semibold">
             <li>
               <a
                 href={`mailto:${site.email}`}
                 tabIndex={virado ? 0 : -1}
-                className="flex min-h-11 items-center justify-between rounded-xl bg-sobre-primario/10 px-3 transition hover:bg-sobre-primario/20"
+                className="flex min-h-11 items-center justify-between rounded-[8px] bg-sobre-primario/10 sm:rounded-[4px] px-3 transition hover:bg-sobre-primario/20"
               >
                 E-mail
                 <span className="truncate pl-2 font-mono text-xs font-normal">
@@ -82,7 +82,7 @@ export function CartaoFlutuante() {
                 target="_blank"
                 rel="noreferrer"
                 tabIndex={virado ? 0 : -1}
-                className="flex min-h-11 items-center justify-between rounded-xl bg-sobre-primario/10 px-3 transition hover:bg-sobre-primario/20"
+                className="flex min-h-11 items-center justify-between rounded-[8px] bg-sobre-primario/10 sm:rounded-[4px] px-3 transition hover:bg-sobre-primario/20"
               >
                 LinkedIn
                 <span aria-hidden="true">↗</span>
@@ -94,7 +94,7 @@ export function CartaoFlutuante() {
                 target="_blank"
                 rel="noreferrer"
                 tabIndex={virado ? 0 : -1}
-                className="flex min-h-11 items-center justify-between rounded-xl bg-sobre-primario/10 px-3 transition hover:bg-sobre-primario/20"
+                className="flex min-h-11 items-center justify-between rounded-[8px] bg-sobre-primario/10 sm:rounded-[4px] px-3 transition hover:bg-sobre-primario/20"
               >
                 GitHub
                 <span aria-hidden="true">↗</span>

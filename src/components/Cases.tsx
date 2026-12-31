@@ -91,10 +91,14 @@ export function Dores() {
 function CartaoProjeto({
   projeto,
   ativo,
+  expandido,
+  onAlternar,
   onTestar,
 }: {
   projeto: Case;
   ativo: boolean;
+  expandido: boolean;
+  onAlternar: () => void;
   onTestar: (botao: HTMLButtonElement) => void;
 }) {
   const resultadoReal = !projeto.resultado.startsWith("[");
@@ -103,7 +107,7 @@ function CartaoProjeto({
       id={`case-${projeto.id}`}
       aria-label={rotulosCase[projeto.id] ?? projeto.titulo}
       aria-hidden={!ativo}
-      className="flex h-full w-full min-w-0 flex-col rounded-[24px] border border-linha bg-superficie p-5 sm:p-7"
+      className="flex w-full min-w-0 flex-col rounded-[24px] border border-linha bg-superficie p-5 sm:p-7"
     >
       <h3 className="text-xl font-bold tracking-tight sm:text-2xl">
         {projeto.titulo}
@@ -112,12 +116,20 @@ function CartaoProjeto({
         {projeto.resumo}
       </p>
 
-      <dl className="mb-6 mt-5 grid min-w-0 gap-4 md:grid-cols-3 md:gap-5">
+      <div
+        id={`detalhes-${projeto.id}`}
+        aria-hidden={!expandido}
+        className={`grid transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          expandido ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+        }`}
+      >
+        <div className="min-h-0 overflow-hidden">
+      <dl className="mb-5 mt-5 grid min-w-0 gap-4 md:grid-cols-3 md:gap-5">
         <div>
           <dt className="text-xs font-bold uppercase tracking-wide text-acento">
             Problema
           </dt>
-          <dd className="mt-1.5 line-clamp-4 text-sm leading-relaxed">
+          <dd className="mt-1.5 text-sm leading-relaxed">
             {projeto.antes}
           </dd>
         </div>
@@ -125,7 +137,7 @@ function CartaoProjeto({
           <dt className="text-xs font-bold uppercase tracking-wide text-acento">
             Solução
           </dt>
-          <dd className="mt-1.5 line-clamp-4 text-sm leading-relaxed">
+          <dd className="mt-1.5 text-sm leading-relaxed">
             {projeto.fiz}
           </dd>
         </div>
@@ -133,7 +145,7 @@ function CartaoProjeto({
           <dt className="text-xs font-bold uppercase tracking-wide text-acento">
             Resultado
           </dt>
-          <dd className="mt-1.5 line-clamp-4 text-sm leading-relaxed">
+          <dd className="mt-1.5 text-sm leading-relaxed">
             {projeto.depois}
           </dd>
           {resultadoReal && (
@@ -143,9 +155,7 @@ function CartaoProjeto({
           )}
         </div>
       </dl>
-
-      <div className="mt-auto flex flex-col gap-4 border-t border-linha pt-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-        <ul aria-label="Stack do projeto" className="flex min-w-0 flex-wrap gap-2">
+        <ul aria-label="Stack do projeto" className="mb-1 flex min-w-0 flex-wrap gap-2">
           {projeto.stack.map((item) => (
             <li
               key={item}
@@ -155,11 +165,31 @@ function CartaoProjeto({
             </li>
           ))}
         </ul>
+        </div>
+      </div>
+
+      <div className="mt-4 flex gap-2 border-t border-linha pt-4 sm:justify-end sm:gap-3">
+        <button
+          type="button"
+          tabIndex={ativo ? 0 : -1}
+          aria-expanded={expandido}
+          aria-controls={`detalhes-${projeto.id}`}
+          onClick={onAlternar}
+          className="flex h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-linha px-4 text-sm font-semibold transition hover:border-acento sm:flex-none sm:px-5"
+        >
+          {expandido ? "Ver menos" : "Ver mais"}
+          <span
+            aria-hidden="true"
+            className={`transition-transform duration-300 ${expandido ? "rotate-180" : ""}`}
+          >
+            ▾
+          </span>
+        </button>
         <button
           type="button"
           tabIndex={ativo ? 0 : -1}
           onClick={(e) => onTestar(e.currentTarget)}
-          className="flex h-11 w-full shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-primario px-5 text-sm font-semibold text-sobre-primario transition hover:bg-primario-hover sm:w-auto"
+          className="flex h-11 flex-1 items-center justify-center whitespace-nowrap rounded-full bg-primario px-4 text-sm font-semibold text-sobre-primario transition hover:bg-primario-hover sm:flex-none sm:px-5"
         >
           Testar simulação
         </button>
@@ -305,6 +335,9 @@ export function Cases() {
   const [pausado, setPausado] = useState(false);
   const [visivel, setVisivel] = useState(false);
   const [modalAberto, setModalAberto] = useState(false);
+  const [expandido, setExpandido] = useState(false);
+  const [alturaTrilho, setAlturaTrilho] = useState<number | undefined>(undefined);
+  const slidesRef = useRef<(HTMLDivElement | null)[]>([]);
   const [arrastoPx, setArrastoPx] = useState(0);
   const [arrastando, setArrastando] = useState(false);
   const [retomarEm, setRetomarEm] = useState(0);
@@ -328,6 +361,7 @@ export function Cases() {
   const irPara = useCallback(
     (proximo: number) => {
       adiarAutomatico();
+      setExpandido(false);
       setIndice(((proximo % projetos.length) + projetos.length) % projetos.length);
     },
     [adiarAutomatico],
@@ -339,6 +373,7 @@ export function Cases() {
       const i = projetos.findIndex((c) => c.id === id);
       if (i >= 0) {
         setRetomarEm(Date.now() + 8000);
+        setExpandido(false);
         setIndice(i);
       }
     };
@@ -362,7 +397,7 @@ export function Cases() {
   // aba oculta, fora da tela e movimento reduzido. Depois de arrastar
   // ou escolher no indicador, espera 8 segundos sem mexer para voltar.
   useEffect(() => {
-    if (pausado || arrastando || modalAberto || !visivel) return;
+    if (pausado || arrastando || modalAberto || expandido || !visivel) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const espera = Math.max(4000, retomarEm - Date.now());
     const t = window.setTimeout(() => {
@@ -370,7 +405,20 @@ export function Cases() {
       setIndice((i) => (i + 1) % projetos.length);
     }, espera);
     return () => window.clearTimeout(t);
-  }, [pausado, arrastando, modalAberto, visivel, indice, retomarEm]);
+  }, [pausado, arrastando, modalAberto, expandido, visivel, indice, retomarEm]);
+
+  // O trilho acompanha a altura do cartão ativo, fechado ou aberto,
+  // para o resumo caber na tela sem deixar buraco dos vizinhos.
+  useEffect(() => {
+    const el = slidesRef.current[indice];
+    if (!el) return;
+    const medir = () => setAlturaTrilho(el.offsetHeight);
+    medir();
+    if (typeof ResizeObserver === "undefined") return;
+    const obs = new ResizeObserver(medir);
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [indice, expandido]);
 
   const iniciarArrasto = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
@@ -458,7 +506,8 @@ export function Cases() {
       </p>
 
       <div
-        className={`mt-5 touch-pan-y select-none overflow-hidden ${
+        style={{ height: alturaTrilho }}
+        className={`mt-5 touch-pan-y select-none overflow-hidden transition-[height] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           arrastando ? "cursor-grabbing" : "cursor-grab"
         }`}
         onPointerDown={iniciarArrasto}
@@ -474,17 +523,28 @@ export function Cases() {
         }}
       >
         <div
-          className="trilho-carrossel flex items-stretch"
+          className="trilho-carrossel flex items-start"
           style={{
             transform: `translateX(calc(-${indice * 100}% + ${arrastoPx}px))`,
             transition: arrastando ? "none" : undefined,
           }}
         >
           {projetos.map((projeto, i) => (
-            <div key={projeto.id} className="flex w-full min-w-0 shrink-0 px-0.5 py-0.5">
+            <div
+              key={projeto.id}
+              ref={(el) => {
+                slidesRef.current[i] = el;
+              }}
+              className="flex w-full min-w-0 shrink-0 px-0.5 py-0.5"
+            >
               <CartaoProjeto
                 projeto={projeto}
                 ativo={i === indice}
+                expandido={i === indice && expandido}
+                onAlternar={() => {
+                  adiarAutomatico();
+                  setExpandido((v) => !v);
+                }}
                 onTestar={abrirModal}
               />
             </div>
