@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { cases, dores, type Case } from "@/data/cases";
 import {
   SimExtrator,
@@ -23,6 +29,12 @@ const rotulosCase: Record<string, string> = {
   "fechamento-caixa": "Fechamento de caixa",
   "extrator-documentos": "Extrator de documentos",
 };
+
+// Curva suave nas duas pontas: a anterior (0.22, 1, 0.36, 1) abria
+// metade da altura nos primeiros 100ms e depois rastejava, o que no
+// iPhone parecia salto seguido de travamento.
+const DURACAO_EXPANSAO = 520;
+const CURVA_EXPANSAO = "cubic-bezier(0.65, 0, 0.35, 1)";
 
 const ordemProjetos = [
   "fechamento-caixa",
@@ -102,6 +114,73 @@ function CartaoProjeto({
   onTestar: (botao: HTMLButtonElement) => void;
 }) {
   const resultadoReal = !projeto.resultado.startsWith("[");
+  const detalhesRef = useRef<HTMLDivElement | null>(null);
+  const internoRef = useRef<HTMLDivElement | null>(null);
+  const primeiraVezRef = useRef(true);
+  const animacaoRef = useRef<Animation | null>(null);
+
+  // Uma animação só, com altura explícita via WAAPI. Antes os
+  // detalhes animavam por grid-template-rows (0fr para 1fr) e o
+  // trilho animava a altura por fora, com transição CSS própria:
+  // no Safari do iPhone as duas saíam de sincronia, o fr não
+  // interpolava macio e o cartão abria e fechava aos trancos,
+  // cortando ou sobrando espaço. Aqui a altura em px é
+  // interpolada pelo navegador quadro a quadro e o trilho segue
+  // a altura real do cartão ativo (ver Cases), sem segunda
+  // transição competindo.
+  useLayoutEffect(() => {
+    const detalhes = detalhesRef.current;
+    const interno = internoRef.current;
+    if (!detalhes || !interno) return;
+    if (primeiraVezRef.current) {
+      primeiraVezRef.current = false;
+      detalhes.style.height = expandido ? "auto" : "0px";
+      detalhes.style.opacity = expandido ? "1" : "0";
+      detalhes.style.visibility = expandido ? "visible" : "hidden";
+      return;
+    }
+    const reduzido = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    animacaoRef.current?.cancel();
+    const inicio = detalhes.getBoundingClientRect().height;
+    const fim = expandido ? interno.scrollHeight : 0;
+    detalhes.style.visibility = "visible";
+    if (reduzido || inicio === fim) {
+      detalhes.style.height = expandido ? "auto" : "0px";
+      detalhes.style.opacity = expandido ? "1" : "0";
+      detalhes.style.visibility = expandido ? "visible" : "hidden";
+      return;
+    }
+    const opacidadeAtual = Number(
+      window.getComputedStyle(detalhes).opacity || (expandido ? 0 : 1),
+    );
+    detalhes.style.height = `${fim}px`;
+    const animacao = detalhes.animate(
+      [
+        { height: `${inicio}px`, opacity: opacidadeAtual },
+        { height: `${fim}px`, opacity: expandido ? 1 : 0 },
+      ],
+      {
+        duration: DURACAO_EXPANSAO,
+        easing: CURVA_EXPANSAO,
+        fill: "backwards",
+      },
+    );
+    animacaoRef.current = animacao;
+    animacao.onfinish = () => {
+      if (animacaoRef.current !== animacao) return;
+      detalhes.style.height = expandido ? "auto" : "0px";
+      detalhes.style.opacity = expandido ? "1" : "0";
+      detalhes.style.visibility = expandido ? "visible" : "hidden";
+    };
+    return () => {
+      // Interrompida por novo toque: a próxima animação parte da
+      // altura atual, sem salto para o início nem para o fim.
+      animacao.onfinish = null;
+    };
+  }, [expandido]);
+
   return (
     <article
       id={`case-${projeto.id}`}
@@ -117,13 +196,13 @@ function CartaoProjeto({
       </p>
 
       <div
+        ref={detalhesRef}
         id={`detalhes-${projeto.id}`}
         aria-hidden={!expandido}
-        className={`grid transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          expandido ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
-        }`}
+        className="overflow-hidden"
+        style={{ height: 0, opacity: 0, visibility: "hidden" }}
       >
-        <div className="min-h-0 overflow-hidden">
+        <div ref={internoRef} className="flow-root">
       <dl className="mb-5 mt-5 grid min-w-0 gap-4 md:grid-cols-3 md:gap-5">
         <div>
           <dt className="text-xs font-bold uppercase tracking-wide text-acento">
@@ -336,8 +415,9 @@ export function Cases() {
   const [visivel, setVisivel] = useState(false);
   const [modalAberto, setModalAberto] = useState(false);
   const [expandido, setExpandido] = useState(false);
-  const [alturaTrilho, setAlturaTrilho] = useState<number | undefined>(undefined);
   const slidesRef = useRef<(HTMLDivElement | null)[]>([]);
+  const trilhoRef = useRef<HTMLDivElement | null>(null);
+  const indiceAnteriorRef = useRef<number | null>(null);
   const [arrastoPx, setArrastoPx] = useState(0);
   const [arrastando, setArrastando] = useState(false);
   const [retomarEm, setRetomarEm] = useState(0);
@@ -419,30 +499,87 @@ export function Cases() {
     );
   }, [expandido, modalAberto]);
 
-  // O trilho anima para a altura final do cartão ativo na mesma
-  // duração e curva da expansão dos detalhes. Medir a altura durante
-  // a animação reiniciaria a transição do trilho a cada quadro e o
-  // cartão seria cortado ou sobraria buraco; aqui o alvo é calculado
-  // uma vez, a partir da altura natural do conteúdo expandido.
-  useEffect(() => {
-    const medir = () => {
-      const el = slidesRef.current[indice];
-      if (!el) return;
-      const detalhes = el.querySelector<HTMLElement>(
-        `#detalhes-${projetos[indice].id}`,
-      );
-      const interno = detalhes?.firstElementChild as HTMLElement | null;
-      const alturaFinalDetalhes = expandido
-        ? (interno?.scrollHeight ?? 0)
-        : 0;
-      setAlturaTrilho(
-        el.offsetHeight - (detalhes?.clientHeight ?? 0) + alturaFinalDetalhes,
-      );
+  // O trilho anima a altura com a mesma duração, curva e quadro de
+  // início da animação dos detalhes, para os dois andarem juntos:
+  // sem corte embaixo, sem buraco sobrando. Antes era uma transição
+  // CSS própria competindo com grid-template-rows, e depois um
+  // acompanhamento por requestAnimationFrame que ficava um quadro
+  // atrás da altura real. WAAPI nos dois, sincronizado, resolve.
+  useLayoutEffect(() => {
+    if (indiceAnteriorRef.current !== indice) return;
+    const trilho = trilhoRef.current;
+    const slide = slidesRef.current[indice];
+    if (!trilho || !slide) return;
+    const detalhes = slide.querySelector<HTMLElement>(
+      `#detalhes-${projetos[indice].id}`,
+    );
+    const interno = detalhes?.firstElementChild as HTMLElement | null;
+    const fimDetalhes = expandido ? (interno?.scrollHeight ?? 0) : 0;
+    const destino =
+      slide.offsetHeight - (detalhes?.getBoundingClientRect().height ?? 0) + fimDetalhes;
+    const origem = trilho.getBoundingClientRect().height;
+    trilho.style.height = `${destino}px`;
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      Math.abs(origem - destino) < 1
+    ) {
+      return;
+    }
+    const animacao = trilho.animate(
+      [{ height: `${origem}px` }, { height: `${destino}px` }],
+      {
+        duration: DURACAO_EXPANSAO,
+        easing: CURVA_EXPANSAO,
+        fill: "backwards",
+      },
+    );
+    animacao.onfinish = () => {
+      const atual = slidesRef.current[indice];
+      if (atual) trilho.style.height = `${atual.offsetHeight}px`;
     };
-    medir();
-    window.addEventListener("resize", medir);
-    return () => window.removeEventListener("resize", medir);
-  }, [indice, expandido]);
+    return () => {
+      animacao.onfinish = null;
+      animacao.cancel();
+    };
+  }, [expandido, indice]);
+
+  // Troca de projeto: o trilho anima uma vez para a altura do novo
+  // cartão fechado, na mesma curva do deslize. Na primeira montagem
+  // e no resize, a altura é ajustada direto, sem animação.
+  useLayoutEffect(() => {
+    const trilho = trilhoRef.current;
+    const slide = slidesRef.current[indice];
+    if (!trilho || !slide) return;
+    const primeira = indiceAnteriorRef.current === null;
+    indiceAnteriorRef.current = indice;
+    const destino = slide.offsetHeight;
+    const ajustar = () => {
+      const atual = slidesRef.current[indice];
+      if (atual) trilho.style.height = `${atual.offsetHeight}px`;
+    };
+    window.addEventListener("resize", ajustar);
+    if (
+      primeira ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      trilho.style.height = `${destino}px`;
+      return () => window.removeEventListener("resize", ajustar);
+    }
+    const origem = trilho.getBoundingClientRect().height;
+    trilho.style.height = `${destino}px`;
+    const animacao = trilho.animate(
+      [{ height: `${origem}px` }, { height: `${destino}px` }],
+      {
+        duration: DURACAO_EXPANSAO,
+        easing: CURVA_EXPANSAO,
+        fill: "backwards",
+      },
+    );
+    return () => {
+      animacao.cancel();
+      window.removeEventListener("resize", ajustar);
+    };
+  }, [indice]);
 
   const iniciarArrasto = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
@@ -534,8 +671,8 @@ export function Cases() {
       </p>
 
       <div
-        style={{ height: alturaTrilho }}
-        className={`mt-5 touch-pan-y select-none overflow-hidden transition-[height] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        ref={trilhoRef}
+        className={`mt-5 touch-pan-y select-none overflow-hidden ${
           arrastando ? "cursor-grabbing" : "cursor-grab"
         }`}
         onPointerDown={iniciarArrasto}
