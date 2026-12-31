@@ -267,7 +267,42 @@ a:active {
   animation: agentezinho-bob 2.6s ease-in-out infinite;
 }
 
+/* Cartão flutuante: flutua leve e vira no toque, clique ou teclado */
+.cartao-flutuante {
+  perspective: 1200px;
+  animation: cartao-flutuar 5s ease-in-out infinite;
+}
+@keyframes cartao-flutuar {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-0.6deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(0.6deg);
+  }
+}
+.cartao-interno {
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cartao-interno.cartao-virado {
+  transform: rotateY(180deg);
+}
+.cartao-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.cartao-verso {
+  transform: rotateY(180deg);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .cartao-flutuante {
+    animation: none;
+  }
+  .cartao-interno {
+    transition: none;
+  }
   /* Fluxo já nasce desenhado e parado; agentezinho sem respiro */
   .fluxo-linha {
     transform: scaleX(1);

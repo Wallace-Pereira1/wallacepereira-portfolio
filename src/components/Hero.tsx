@@ -1,6 +1,6 @@
-import Image from "next/image";
 import { site } from "@/data/site";
 import { FluxoAssinatura, RelogioRio } from "./Assinatura";
+import { CartaoFlutuante } from "./CartaoFlutuante";
 
 export function Hero() {
   return (
@@ -37,19 +37,7 @@ export function Hero() {
             </a>
           </div>
         </div>
-        <figure className="relative mx-auto w-full max-w-[15rem] sm:max-w-[17rem] md:max-w-[21rem] lg:max-w-[23rem]">
-          <Image
-            src="/images/wallace.webp"
-            alt={`Foto de ${site.nome} à noite, com a cidade ao fundo`}
-            width={800}
-            height={800}
-            priority
-            className="relative aspect-square w-full rounded-[20px] border border-linha object-cover shadow-sm"
-          />
-          <figcaption className="relative mt-2 text-center font-mono text-xs text-grafite-suave">
-            {site.nome} · Rio de Janeiro
-          </figcaption>
-        </figure>
+        <CartaoFlutuante />
       </div>
       <FluxoAssinatura />
     </section>
