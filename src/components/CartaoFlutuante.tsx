@@ -6,7 +6,9 @@ import { site } from "@/data/site";
 
 // Objeto-assinatura adaptado da ideia de cartão que vira, sem copiar
 // layout, texto ou arte da referência. Frente: quem é e o que resolve.
-// Verso: lado fora do código e contato. Vira no toque, clique ou teclado.
+// Verso: lado fora do código e contato. Mesmo gesto dos dois lados:
+// tocar no cartão vira, com o mesmo rótulo "virar" no rodapé. Os links
+// de contato não viram o cartão.
 export function CartaoFlutuante() {
   const [virado, setVirado] = useState(false);
 
@@ -24,7 +26,7 @@ export function CartaoFlutuante() {
           aria-hidden={virado}
           tabIndex={virado ? -1 : 0}
           aria-label={`Cartão de ${site.nome}. Toque para virar e ver contato`}
-          className="cartao-face col-start-1 row-start-1 flex w-full flex-col overflow-hidden rounded-[24px] border border-linha bg-superficie p-4 text-left shadow-[0_18px_40px_rgba(10,13,17,0.18)] sm:p-5"
+          className={`cartao-face col-start-1 row-start-1 flex w-full flex-col ${virado ? "pointer-events-none" : ""}  overflow-hidden rounded-[24px] border border-linha bg-superficie p-4 text-left shadow-[0_18px_40px_rgba(10,13,17,0.18)] sm:p-5`}
         >
           <span className="relative block aspect-[4/3] w-full shrink-0 overflow-hidden rounded-[8px] sm:rounded-[4px]">
             <Image
@@ -54,7 +56,8 @@ export function CartaoFlutuante() {
         {/* Verso */}
         <div
           aria-hidden={!virado}
-          className="cartao-face cartao-verso col-start-1 row-start-1 flex flex-col overflow-hidden rounded-[24px] border border-linha bg-primario p-4 text-sobre-primario shadow-[0_18px_40px_rgba(10,13,17,0.18)] sm:p-5"
+          onClick={() => setVirado(false)}
+          className={`cartao-face cartao-verso col-start-1 row-start-1 flex cursor-pointer flex-col overflow-hidden rounded-[24px] border border-linha bg-primario p-4 text-sobre-primario shadow-[0_18px_40px_rgba(10,13,17,0.18)] sm:p-5 ${virado ? "" : "pointer-events-none"}`}
         >
           <p className="font-mono text-[11px] font-medium uppercase tracking-widest text-sobre-primario/70">
             fora do código
@@ -63,11 +66,12 @@ export function CartaoFlutuante() {
             Chá em vez de café, Totoro na prateleira e quatro calopsitas
             fazendo barulho em casa.
           </p>
-          <ul className="mb-5 mt-5 space-y-2 text-sm font-semibold">
+          <ul className="mt-5 space-y-2 text-sm font-semibold">
             <li>
               <a
                 href={`mailto:${site.email}`}
                 tabIndex={virado ? 0 : -1}
+                onClick={(e) => e.stopPropagation()}
                 className="flex min-h-11 items-center justify-between rounded-[8px] bg-sobre-primario/10 sm:rounded-[4px] px-3 transition hover:bg-sobre-primario/20"
               >
                 E-mail
@@ -82,6 +86,7 @@ export function CartaoFlutuante() {
                 target="_blank"
                 rel="noreferrer"
                 tabIndex={virado ? 0 : -1}
+                onClick={(e) => e.stopPropagation()}
                 className="flex min-h-11 items-center justify-between rounded-[8px] bg-sobre-primario/10 sm:rounded-[4px] px-3 transition hover:bg-sobre-primario/20"
               >
                 LinkedIn
@@ -94,6 +99,7 @@ export function CartaoFlutuante() {
                 target="_blank"
                 rel="noreferrer"
                 tabIndex={virado ? 0 : -1}
+                onClick={(e) => e.stopPropagation()}
                 className="flex min-h-11 items-center justify-between rounded-[8px] bg-sobre-primario/10 sm:rounded-[4px] px-3 transition hover:bg-sobre-primario/20"
               >
                 GitHub
@@ -101,14 +107,21 @@ export function CartaoFlutuante() {
               </a>
             </li>
           </ul>
-          <button
-            type="button"
-            onClick={() => setVirado(false)}
-            tabIndex={virado ? 0 : -1}
-            className="mt-auto flex min-h-11 items-center justify-center rounded-full border border-sobre-primario/40 px-4 text-sm font-semibold transition hover:bg-sobre-primario/10"
-          >
-            Voltar ↺
-          </button>
+          <div className="mt-auto flex flex-wrap items-end justify-between gap-x-2 gap-y-1 px-1 pb-1 pt-4 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-sobre-primario/70 sm:px-0.5">
+            <span className="whitespace-nowrap">Rio · remoto/híbrido</span>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setVirado(false);
+              }}
+              tabIndex={virado ? 0 : -1}
+              aria-label={`Cartão de ${site.nome}. Toque para virar de volta`}
+              className="-mr-2 flex min-h-11 items-end whitespace-nowrap px-2 uppercase tracking-[0.08em] transition hover:text-sobre-primario"
+            >
+              virar ↻
+            </button>
+          </div>
         </div>
       </div>
       <p className="mt-2 text-center font-mono text-xs text-grafite-suave">
