@@ -188,10 +188,15 @@ function CartaoProjeto({
       aria-hidden={!ativo}
       className="flex w-full min-w-0 flex-col rounded-[24px] border border-linha bg-superficie p-5 sm:p-7"
     >
-      <h3 className="text-xl font-bold tracking-tight sm:text-2xl">
+      {/* Altura reservada por linhas: título de duas linhas contra
+          uma e resumo de três contra duas faziam o cartão fechado
+          mudar de altura ao deslizar. Reservando o espaço do maior
+          em cada largura, os quatro fechados ficam iguais e os
+          botões alinhados embaixo, sem cortar texto. */}
+      <h3 className="min-h-[2lh] text-xl font-bold tracking-tight sm:text-2xl md:min-h-[1lh]">
         {projeto.titulo}
       </h3>
-      <p className="mt-1.5 text-sm leading-relaxed text-grafite-suave sm:text-base">
+      <p className="mb-4 mt-1.5 min-h-[3lh] text-sm leading-relaxed text-grafite-suave sm:text-base md:min-h-[2lh] lg:min-h-[1lh]">
         {projeto.resumo}
       </p>
 
@@ -202,7 +207,7 @@ function CartaoProjeto({
         className="overflow-hidden"
         style={{ height: 0, opacity: 0, visibility: "hidden" }}
       >
-        <div ref={internoRef} className="flow-root">
+        <div ref={internoRef} className="flow-root pb-4">
       <dl className="mb-5 mt-5 grid min-w-0 gap-4 md:grid-cols-3 md:gap-5">
         <div>
           <dt className="text-xs font-bold uppercase tracking-wide text-acento">
@@ -247,7 +252,7 @@ function CartaoProjeto({
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-2 border-t border-linha pt-4 sm:justify-end sm:gap-3">
+      <div className="mt-auto flex flex-wrap gap-2 border-t border-linha pt-4 sm:justify-end sm:gap-3">
         <button
           type="button"
           tabIndex={ativo ? 0 : -1}
