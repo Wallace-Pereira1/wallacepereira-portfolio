@@ -63,7 +63,7 @@ export function CartaoFlutuante() {
             fora do código
           </p>
           <p className="mt-2 text-base leading-relaxed">
-            Chá em vez de café, Totoro na prateleira e quatro calopsitas
+            Chá em vez de café, Ghibli na prateleira e quatro calopsitas
             fazendo barulho em casa.
           </p>
           <ul className="mt-5 space-y-2 text-sm font-semibold">
