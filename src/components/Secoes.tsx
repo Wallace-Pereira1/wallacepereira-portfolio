@@ -192,7 +192,7 @@ export function ForaDoCodigo() {
           fora do código
         </h2>
         <p className="mt-2 max-w-3xl text-base leading-relaxed">
-          Chá em vez de café, Totoro e coisa cozy na prateleira, quatro
+          Chá em vez de café, Ghibli e coisa cozy na prateleira, quatro
           calopsitas fazendo barulho em casa e fotografia quando sobra luz.
           É daí que vem a paciência para desenhar fluxo que não quebra na
           mão de quem usa.
