@@ -168,14 +168,14 @@ function CartaoProjeto({
         </div>
       </div>
 
-      <div className="mt-4 flex gap-2 border-t border-linha pt-4 sm:justify-end sm:gap-3">
+      <div className="mt-4 flex flex-wrap gap-2 border-t border-linha pt-4 sm:justify-end sm:gap-3">
         <button
           type="button"
           tabIndex={ativo ? 0 : -1}
           aria-expanded={expandido}
           aria-controls={`detalhes-${projeto.id}`}
           onClick={onAlternar}
-          className="flex h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-linha px-4 text-sm font-semibold transition hover:border-acento sm:flex-none sm:px-5"
+          className="flex h-11 min-w-0 flex-1 basis-36 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-linha px-4 text-sm font-semibold transition hover:border-acento sm:flex-none sm:px-5"
         >
           {expandido ? "Ver menos" : "Ver mais"}
           <span
@@ -189,7 +189,7 @@ function CartaoProjeto({
           type="button"
           tabIndex={ativo ? 0 : -1}
           onClick={(e) => onTestar(e.currentTarget)}
-          className="flex h-11 flex-1 items-center justify-center whitespace-nowrap rounded-full bg-primario px-4 text-sm font-semibold text-sobre-primario transition hover:bg-primario-hover sm:flex-none sm:px-5"
+          className="flex h-11 min-w-0 flex-1 basis-36 items-center justify-center whitespace-nowrap rounded-full bg-primario px-4 text-sm font-semibold text-sobre-primario transition hover:bg-primario-hover sm:flex-none sm:px-5"
         >
           Testar simulação
         </button>
@@ -242,7 +242,7 @@ function ModalSimulacao({
       }}
       className="modal-simulacao m-0 h-dvh max-h-none w-full max-w-none bg-fundo p-0 text-grafite sm:m-auto sm:h-auto sm:max-h-[92dvh] sm:w-[min(64rem,calc(100vw-2rem))] sm:rounded-[24px] sm:border sm:border-linha"
     >
-      <div className="flex max-h-dvh flex-col sm:max-h-[92dvh]">
+      <div className="flex h-full max-h-dvh min-h-0 flex-col sm:h-auto sm:max-h-[92dvh]">
         <div className="flex items-start justify-between gap-4 border-b border-linha bg-superficie px-5 py-4 sm:rounded-t-[24px] sm:px-7">
           <div className="min-w-0">
             <h3
@@ -266,7 +266,7 @@ function ModalSimulacao({
           </button>
         </div>
 
-        <div className="overflow-y-auto px-5 py-5 sm:px-7 sm:py-6">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 sm:px-7 sm:py-6">
           <SimulacaoDoProjeto
             key={projeto.id}
             id={projeto.id}
@@ -332,7 +332,7 @@ function ModalSimulacao({
 
 export function Cases() {
   const [indice, setIndice] = useState(0);
-  const [pausado, setPausado] = useState(false);
+  const [focoTeclado, setFocoTeclado] = useState(false);
   const [visivel, setVisivel] = useState(false);
   const [modalAberto, setModalAberto] = useState(false);
   const [expandido, setExpandido] = useState(false);
@@ -392,32 +392,56 @@ export function Cases() {
     return () => obs.disconnect();
   }, []);
 
-  // Desliza sozinho a cada cerca de 4 segundos só enquanto ninguém está
-  // mexendo: pausa com mouse em cima, foco, arrastando, modal aberto,
-  // aba oculta, fora da tela e movimento reduzido. Depois de arrastar
-  // ou escolher no indicador, espera 8 segundos sem mexer para voltar.
+  // Desliza sozinho, gentilmente, enquanto o cartão está fechado.
+  // Pausa com Ver mais aberto, simulação aberta, arrastando, foco de
+  // teclado dentro, aba oculta, fora da tela e movimento reduzido.
+  // Fechar o Ver mais ou a simulação retoma com calma, depois da
+  // pausa marcada em retomarEm, sem depender de tirar o mouse ou o
+  // foco de clique de cima do cartão.
   useEffect(() => {
-    if (pausado || arrastando || modalAberto || expandido || !visivel) return;
+    if (focoTeclado || arrastando || modalAberto || expandido || !visivel) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const espera = Math.max(4000, retomarEm - Date.now());
+    const espera = Math.max(5000, retomarEm - Date.now());
     const t = window.setTimeout(() => {
       if (document.visibilityState !== "visible") return;
       setIndice((i) => (i + 1) % projetos.length);
     }, espera);
     return () => window.clearTimeout(t);
-  }, [pausado, arrastando, modalAberto, expandido, visivel, indice, retomarEm]);
+  }, [focoTeclado, arrastando, modalAberto, expandido, visivel, indice, retomarEm]);
 
-  // O trilho acompanha a altura do cartão ativo, fechado ou aberto,
-  // para o resumo caber na tela sem deixar buraco dos vizinhos.
+  // Com Ver mais ou simulação abertos, o agentezinho sai da frente
+  // para não cobrir texto nem botão.
   useEffect(() => {
-    const el = slidesRef.current[indice];
-    if (!el) return;
-    const medir = () => setAlturaTrilho(el.offsetHeight);
+    window.dispatchEvent(
+      new CustomEvent("portfolio-camada-aberta", {
+        detail: expandido || modalAberto,
+      }),
+    );
+  }, [expandido, modalAberto]);
+
+  // O trilho anima para a altura final do cartão ativo na mesma
+  // duração e curva da expansão dos detalhes. Medir a altura durante
+  // a animação reiniciaria a transição do trilho a cada quadro e o
+  // cartão seria cortado ou sobraria buraco; aqui o alvo é calculado
+  // uma vez, a partir da altura natural do conteúdo expandido.
+  useEffect(() => {
+    const medir = () => {
+      const el = slidesRef.current[indice];
+      if (!el) return;
+      const detalhes = el.querySelector<HTMLElement>(
+        `#detalhes-${projetos[indice].id}`,
+      );
+      const interno = detalhes?.firstElementChild as HTMLElement | null;
+      const alturaFinalDetalhes = expandido
+        ? (interno?.scrollHeight ?? 0)
+        : 0;
+      setAlturaTrilho(
+        el.offsetHeight - (detalhes?.clientHeight ?? 0) + alturaFinalDetalhes,
+      );
+    };
     medir();
-    if (typeof ResizeObserver === "undefined") return;
-    const obs = new ResizeObserver(medir);
-    obs.observe(el);
-    return () => obs.disconnect();
+    window.addEventListener("resize", medir);
+    return () => window.removeEventListener("resize", medir);
   }, [indice, expandido]);
 
   const iniciarArrasto = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -475,6 +499,7 @@ export function Cases() {
 
   const fecharModal = useCallback(() => {
     setModalAberto(false);
+    setRetomarEm(Date.now() + 7000);
     botaoOrigemRef.current?.focus();
   }, []);
 
@@ -485,15 +510,18 @@ export function Cases() {
       aria-labelledby="cases-titulo"
       aria-roledescription="carrossel"
       className="mx-auto max-w-6xl scroll-mt-20 px-4 pb-4 pt-8 sm:px-6"
-      onPointerEnter={(e) => {
-        if (e.pointerType === "mouse") setPausado(true);
+      onFocus={(e) => {
+        // Só o foco de teclado pausa o avanço, para o cartão não
+        // deslizar debaixo de quem está navegando por Tab. O foco
+        // que fica depois do clique não trava a retomada.
+        if ((e.target as HTMLElement).matches?.(":focus-visible")) {
+          setFocoTeclado(true);
+        }
       }}
-      onPointerLeave={(e) => {
-        if (e.pointerType === "mouse") setPausado(false);
-      }}
-      onFocus={() => setPausado(true)}
       onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node)) setPausado(false);
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+          setFocoTeclado(false);
+        }
       }}
     >
       <h2 id="cases-titulo" className="text-2xl font-bold tracking-tight sm:text-3xl">
@@ -535,7 +563,7 @@ export function Cases() {
               ref={(el) => {
                 slidesRef.current[i] = el;
               }}
-              className="flex w-full min-w-0 shrink-0 px-0.5 py-0.5"
+              className="flex w-full min-w-0 shrink-0 px-1 py-1"
             >
               <CartaoProjeto
                 projeto={projeto}

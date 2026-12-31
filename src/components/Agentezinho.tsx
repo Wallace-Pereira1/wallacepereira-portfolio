@@ -7,13 +7,31 @@ import { useEffect, useRef } from "react";
 // para não cobrir leitura nem clique. Toque: fica no canto inferior
 // direito e se mexe de leve com a rolagem, sem perseguir o dedo.
 // pointer-events none sempre, decorativo, e parado com reduzir movimento.
+// Some da frente quando Ver mais ou a simulação estão abertos e
+// esmaece sobre botão ou link, para nunca cobrir conteúdo nem clique.
 export function Agentezinho() {
   const ref = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let camadaAberta = false;
+    let sobreInterativo = false;
+    const aplicarOpacidade = () => {
+      el.style.opacity = camadaAberta ? "0" : sobreInterativo ? "0" : "1";
+      el.style.visibility = camadaAberta ? "hidden" : "visible";
+    };
+    const aoAbrirCamada = (e: Event) => {
+      camadaAberta = Boolean((e as CustomEvent<boolean>).detail);
+      aplicarOpacidade();
+    };
+    window.addEventListener("portfolio-camada-aberta", aoAbrirCamada);
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return () =>
+        window.removeEventListener("portfolio-camada-aberta", aoAbrirCamada);
+    }
 
     const ponteiroFino = window.matchMedia(
       "(hover: hover) and (pointer: fine)",
@@ -32,6 +50,11 @@ export function Agentezinho() {
     const aoMover = (e: PointerEvent) => {
       alvoX = Math.min(e.clientX + 20, window.innerWidth - tamanho - 8);
       alvoY = Math.min(e.clientY + 24, window.innerHeight - tamanho - 8);
+      const alvo = e.target as Element | null;
+      sobreInterativo = Boolean(
+        alvo?.closest?.("button, a, [role='tab'], input, select, textarea"),
+      );
+      aplicarOpacidade();
     };
 
     const aoRolar = () => {
@@ -68,6 +91,7 @@ export function Agentezinho() {
     return () => {
       ativo = false;
       cancelAnimationFrame(quadro);
+      window.removeEventListener("portfolio-camada-aberta", aoAbrirCamada);
       window.removeEventListener("pointermove", aoMover);
       window.removeEventListener("scroll", aoRolar);
     };
@@ -77,7 +101,7 @@ export function Agentezinho() {
     <div
       ref={ref}
       aria-hidden="true"
-      className="pointer-events-none fixed left-0 top-0 z-30 h-[46px] w-[46px] select-none"
+      className="pointer-events-none fixed left-0 top-0 z-30 h-[46px] w-[46px] select-none transition-opacity duration-300"
       style={{
         transform:
           "translate3d(calc(100vw - 60px), calc(100dvh - 68px), 0)",
