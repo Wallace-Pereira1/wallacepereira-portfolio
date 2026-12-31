@@ -101,11 +101,20 @@ export const cases: Case[] = [
 
 export const projetosExtras = [
   {
+    titulo: "Vira Maré",
+    texto:
+      "Produto próprio que decide se vale ir à praia no Rio: índice de 0 a 100 para 20 praias, com relatos de quem está na areia. Dá para abrir e testar.",
+    stack: ["React", "TypeScript", "Cloudflare"],
+    resultado: "No ar, com relatos com login.",
+    link: "https://praiou.pages.dev",
+  },
+  {
     titulo: "Plataforma de investimentos",
     texto:
       "Produto web para acompanhamento de investimentos, com dados organizados para leitura rápida.",
     stack: ["React", "TypeScript", "Node.js"],
     resultado: "[INSERIR RESULTADO]",
+    link: "",
   },
   {
     titulo: "Modernização ASP para Angular",
@@ -113,6 +122,7 @@ export const projetosExtras = [
       "Interfaces empresariais em Angular e TypeScript integradas a APIs REST, modernizando um sistema legado de forma gradual.",
     stack: ["Angular", "TypeScript", "APIs REST"],
     resultado: "[INSERIR RESULTADO]",
+    link: "",
   },
   {
     titulo: "Comandas",
@@ -120,6 +130,7 @@ export const projetosExtras = [
       "Sistema de comandas para operação de atendimento, pensado para uso rápido no balcão.",
     stack: ["React", "Node.js", "PostgreSQL"],
     resultado: "[INSERIR RESULTADO]",
+    link: "",
   },
   {
     titulo: "CAPCRJ Orçamentos Digital",
@@ -127,5 +138,6 @@ export const projetosExtras = [
       "Engenharia elétrica traduzida em experiência digital: catálogo técnico de serviços e pedido de orçamento online.",
     stack: ["React", "TypeScript", "Vite"],
     resultado: "[INSERIR RESULTADO]",
+    link: "",
   },
 ];

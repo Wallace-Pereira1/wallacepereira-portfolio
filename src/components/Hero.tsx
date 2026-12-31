@@ -1,5 +1,6 @@
-import Image from "next/image";
 import { site } from "@/data/site";
+import { FluxoAssinatura, RelogioRio } from "./Assinatura";
+import { CartaoFlutuante } from "./CartaoFlutuante";
 
 export function Hero() {
   return (
@@ -7,7 +8,7 @@ export function Hero() {
       <div className="grid items-center gap-6 md:grid-cols-[1.25fr_0.75fr] md:gap-8">
         <div className="surgir">
           <p className="font-mono text-[11px] font-medium uppercase tracking-widest text-acento sm:text-xs">
-            {site.disponibilidade}
+            <RelogioRio /> · remoto ou híbrido · 5 anos de experiência
           </p>
           <h1 className="mt-2 text-[clamp(1.7rem,8vw,2rem)] font-extrabold leading-[1.05] tracking-tight sm:mt-3 sm:text-5xl lg:text-6xl">
             <span className="block whitespace-nowrap">Automatizo o que</span>
@@ -36,20 +37,9 @@ export function Hero() {
             </a>
           </div>
         </div>
-        <figure className="relative mx-auto w-full max-w-[15rem] sm:max-w-[17rem] md:max-w-[21rem] lg:max-w-[23rem]">
-          <Image
-            src="/images/wallace.webp"
-            alt={`Foto de ${site.nome} à noite, com a cidade ao fundo`}
-            width={800}
-            height={800}
-            priority
-            className="relative aspect-square w-full rounded-[20px] border border-linha object-cover shadow-sm"
-          />
-          <figcaption className="relative mt-2 text-center font-mono text-xs text-grafite-suave">
-            {site.nome} · Rio de Janeiro
-          </figcaption>
-        </figure>
+        <CartaoFlutuante />
       </div>
+      <FluxoAssinatura />
     </section>
   );
 }

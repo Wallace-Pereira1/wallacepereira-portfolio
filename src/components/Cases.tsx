@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { cases, dores, type Case } from "@/data/cases";
 import {
   SimExtrator,
@@ -23,6 +29,12 @@ const rotulosCase: Record<string, string> = {
   "fechamento-caixa": "Fechamento de caixa",
   "extrator-documentos": "Extrator de documentos",
 };
+
+// Curva suave nas duas pontas: a anterior (0.22, 1, 0.36, 1) abria
+// metade da altura nos primeiros 100ms e depois rastejava, o que no
+// iPhone parecia salto seguido de travamento.
+const DURACAO_EXPANSAO = 520;
+const CURVA_EXPANSAO = "cubic-bezier(0.65, 0, 0.35, 1)";
 
 const ordemProjetos = [
   "fechamento-caixa",
@@ -91,33 +103,117 @@ export function Dores() {
 function CartaoProjeto({
   projeto,
   ativo,
+  expandido,
+  onAlternar,
   onTestar,
 }: {
   projeto: Case;
   ativo: boolean;
+  expandido: boolean;
+  onAlternar: () => void;
   onTestar: (botao: HTMLButtonElement) => void;
 }) {
   const resultadoReal = !projeto.resultado.startsWith("[");
+  const detalhesRef = useRef<HTMLDivElement | null>(null);
+  const internoRef = useRef<HTMLDivElement | null>(null);
+  const primeiraVezRef = useRef(true);
+  const animacaoRef = useRef<Animation | null>(null);
+
+  // Uma animação só, com altura explícita via WAAPI. Antes os
+  // detalhes animavam por grid-template-rows (0fr para 1fr) e o
+  // trilho animava a altura por fora, com transição CSS própria:
+  // no Safari do iPhone as duas saíam de sincronia, o fr não
+  // interpolava macio e o cartão abria e fechava aos trancos,
+  // cortando ou sobrando espaço. Aqui a altura em px é
+  // interpolada pelo navegador quadro a quadro e o trilho segue
+  // a altura real do cartão ativo (ver Cases), sem segunda
+  // transição competindo.
+  useLayoutEffect(() => {
+    const detalhes = detalhesRef.current;
+    const interno = internoRef.current;
+    if (!detalhes || !interno) return;
+    if (primeiraVezRef.current) {
+      primeiraVezRef.current = false;
+      detalhes.style.height = expandido ? "auto" : "0px";
+      detalhes.style.opacity = expandido ? "1" : "0";
+      detalhes.style.visibility = expandido ? "visible" : "hidden";
+      return;
+    }
+    const reduzido = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    animacaoRef.current?.cancel();
+    const inicio = detalhes.getBoundingClientRect().height;
+    const fim = expandido ? interno.scrollHeight : 0;
+    detalhes.style.visibility = "visible";
+    if (reduzido || inicio === fim) {
+      detalhes.style.height = expandido ? "auto" : "0px";
+      detalhes.style.opacity = expandido ? "1" : "0";
+      detalhes.style.visibility = expandido ? "visible" : "hidden";
+      return;
+    }
+    const opacidadeAtual = Number(
+      window.getComputedStyle(detalhes).opacity || (expandido ? 0 : 1),
+    );
+    detalhes.style.height = `${fim}px`;
+    const animacao = detalhes.animate(
+      [
+        { height: `${inicio}px`, opacity: opacidadeAtual },
+        { height: `${fim}px`, opacity: expandido ? 1 : 0 },
+      ],
+      {
+        duration: DURACAO_EXPANSAO,
+        easing: CURVA_EXPANSAO,
+        fill: "backwards",
+      },
+    );
+    animacaoRef.current = animacao;
+    animacao.onfinish = () => {
+      if (animacaoRef.current !== animacao) return;
+      detalhes.style.height = expandido ? "auto" : "0px";
+      detalhes.style.opacity = expandido ? "1" : "0";
+      detalhes.style.visibility = expandido ? "visible" : "hidden";
+    };
+    return () => {
+      // Interrompida por novo toque: a próxima animação parte da
+      // altura atual, sem salto para o início nem para o fim.
+      animacao.onfinish = null;
+    };
+  }, [expandido]);
+
   return (
     <article
       id={`case-${projeto.id}`}
       aria-label={rotulosCase[projeto.id] ?? projeto.titulo}
       aria-hidden={!ativo}
-      className="flex h-full w-full min-w-0 flex-col rounded-[24px] border border-linha bg-superficie p-5 sm:p-7"
+      className="flex w-full min-w-0 flex-col rounded-[24px] border border-linha bg-superficie p-5 sm:p-7"
     >
-      <h3 className="text-xl font-bold tracking-tight sm:text-2xl">
+      {/* Altura reservada por linhas: título de duas linhas contra
+          uma e resumo de três contra duas faziam o cartão fechado
+          mudar de altura ao deslizar. Reservando o espaço do maior
+          em cada largura, os quatro fechados ficam iguais e os
+          botões alinhados embaixo, sem cortar texto. */}
+      <h3 className="min-h-[2lh] text-xl font-bold tracking-tight sm:text-2xl md:min-h-[1lh]">
         {projeto.titulo}
       </h3>
-      <p className="mt-1.5 text-sm leading-relaxed text-grafite-suave sm:text-base">
+      <p className="mb-4 mt-1.5 min-h-[3lh] text-sm leading-relaxed text-grafite-suave sm:text-base md:min-h-[2lh] lg:min-h-[1lh]">
         {projeto.resumo}
       </p>
 
-      <dl className="mb-6 mt-5 grid min-w-0 gap-4 md:grid-cols-3 md:gap-5">
+      <div
+        ref={detalhesRef}
+        id={`detalhes-${projeto.id}`}
+        aria-hidden={!expandido}
+        className="overflow-hidden"
+        style={{ height: 0, opacity: 0, visibility: "hidden" }}
+      >
+        <div ref={internoRef} className="flow-root pb-4">
+      <dl className="mb-5 mt-5 grid min-w-0 gap-4 md:grid-cols-3 md:gap-5">
         <div>
           <dt className="text-xs font-bold uppercase tracking-wide text-acento">
             Problema
           </dt>
-          <dd className="mt-1.5 line-clamp-4 text-sm leading-relaxed">
+          <dd className="mt-1.5 text-sm leading-relaxed">
             {projeto.antes}
           </dd>
         </div>
@@ -125,7 +221,7 @@ function CartaoProjeto({
           <dt className="text-xs font-bold uppercase tracking-wide text-acento">
             Solução
           </dt>
-          <dd className="mt-1.5 line-clamp-4 text-sm leading-relaxed">
+          <dd className="mt-1.5 text-sm leading-relaxed">
             {projeto.fiz}
           </dd>
         </div>
@@ -133,7 +229,7 @@ function CartaoProjeto({
           <dt className="text-xs font-bold uppercase tracking-wide text-acento">
             Resultado
           </dt>
-          <dd className="mt-1.5 line-clamp-4 text-sm leading-relaxed">
+          <dd className="mt-1.5 text-sm leading-relaxed">
             {projeto.depois}
           </dd>
           {resultadoReal && (
@@ -143,9 +239,7 @@ function CartaoProjeto({
           )}
         </div>
       </dl>
-
-      <div className="mt-auto flex flex-col gap-4 border-t border-linha pt-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-        <ul aria-label="Stack do projeto" className="flex min-w-0 flex-wrap gap-2">
+        <ul aria-label="Stack do projeto" className="mb-1 flex min-w-0 flex-wrap gap-2">
           {projeto.stack.map((item) => (
             <li
               key={item}
@@ -155,11 +249,31 @@ function CartaoProjeto({
             </li>
           ))}
         </ul>
+        </div>
+      </div>
+
+      <div className="mt-auto flex flex-wrap gap-2 border-t border-linha pt-4 sm:justify-end sm:gap-3">
+        <button
+          type="button"
+          tabIndex={ativo ? 0 : -1}
+          aria-expanded={expandido}
+          aria-controls={`detalhes-${projeto.id}`}
+          onClick={onAlternar}
+          className="flex h-11 min-w-0 flex-1 basis-36 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-linha px-4 text-sm font-semibold transition hover:border-acento sm:flex-none sm:px-5"
+        >
+          {expandido ? "Ver menos" : "Ver mais"}
+          <span
+            aria-hidden="true"
+            className={`transition-transform duration-300 ${expandido ? "rotate-180" : ""}`}
+          >
+            ▾
+          </span>
+        </button>
         <button
           type="button"
           tabIndex={ativo ? 0 : -1}
           onClick={(e) => onTestar(e.currentTarget)}
-          className="flex h-11 w-full shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-primario px-5 text-sm font-semibold text-sobre-primario transition hover:bg-primario-hover sm:w-auto"
+          className="flex h-11 min-w-0 flex-1 basis-36 items-center justify-center whitespace-nowrap rounded-full bg-primario px-4 text-sm font-semibold text-sobre-primario transition hover:bg-primario-hover sm:flex-none sm:px-5"
         >
           Testar simulação
         </button>
@@ -212,7 +326,7 @@ function ModalSimulacao({
       }}
       className="modal-simulacao m-0 h-dvh max-h-none w-full max-w-none bg-fundo p-0 text-grafite sm:m-auto sm:h-auto sm:max-h-[92dvh] sm:w-[min(64rem,calc(100vw-2rem))] sm:rounded-[24px] sm:border sm:border-linha"
     >
-      <div className="flex max-h-dvh flex-col sm:max-h-[92dvh]">
+      <div className="flex h-full max-h-dvh min-h-0 flex-col sm:h-auto sm:max-h-[92dvh]">
         <div className="flex items-start justify-between gap-4 border-b border-linha bg-superficie px-5 py-4 sm:rounded-t-[24px] sm:px-7">
           <div className="min-w-0">
             <h3
@@ -236,7 +350,7 @@ function ModalSimulacao({
           </button>
         </div>
 
-        <div className="overflow-y-auto px-5 py-5 sm:px-7 sm:py-6">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 sm:px-7 sm:py-6">
           <SimulacaoDoProjeto
             key={projeto.id}
             id={projeto.id}
@@ -302,9 +416,13 @@ function ModalSimulacao({
 
 export function Cases() {
   const [indice, setIndice] = useState(0);
-  const [pausado, setPausado] = useState(false);
+  const [focoTeclado, setFocoTeclado] = useState(false);
   const [visivel, setVisivel] = useState(false);
   const [modalAberto, setModalAberto] = useState(false);
+  const [expandido, setExpandido] = useState(false);
+  const slidesRef = useRef<(HTMLDivElement | null)[]>([]);
+  const trilhoRef = useRef<HTMLDivElement | null>(null);
+  const indiceAnteriorRef = useRef<number | null>(null);
   const [arrastoPx, setArrastoPx] = useState(0);
   const [arrastando, setArrastando] = useState(false);
   const [retomarEm, setRetomarEm] = useState(0);
@@ -328,6 +446,7 @@ export function Cases() {
   const irPara = useCallback(
     (proximo: number) => {
       adiarAutomatico();
+      setExpandido(false);
       setIndice(((proximo % projetos.length) + projetos.length) % projetos.length);
     },
     [adiarAutomatico],
@@ -339,6 +458,7 @@ export function Cases() {
       const i = projetos.findIndex((c) => c.id === id);
       if (i >= 0) {
         setRetomarEm(Date.now() + 8000);
+        setExpandido(false);
         setIndice(i);
       }
     };
@@ -357,20 +477,114 @@ export function Cases() {
     return () => obs.disconnect();
   }, []);
 
-  // Desliza sozinho a cada cerca de 4 segundos só enquanto ninguém está
-  // mexendo: pausa com mouse em cima, foco, arrastando, modal aberto,
-  // aba oculta, fora da tela e movimento reduzido. Depois de arrastar
-  // ou escolher no indicador, espera 8 segundos sem mexer para voltar.
+  // Desliza sozinho, gentilmente, enquanto o cartão está fechado.
+  // Pausa com Ver mais aberto, simulação aberta, arrastando, foco de
+  // teclado dentro, aba oculta, fora da tela e movimento reduzido.
+  // Fechar o Ver mais ou a simulação retoma com calma, depois da
+  // pausa marcada em retomarEm, sem depender de tirar o mouse ou o
+  // foco de clique de cima do cartão.
   useEffect(() => {
-    if (pausado || arrastando || modalAberto || !visivel) return;
+    if (focoTeclado || arrastando || modalAberto || expandido || !visivel) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const espera = Math.max(4000, retomarEm - Date.now());
+    const espera = Math.max(5000, retomarEm - Date.now());
     const t = window.setTimeout(() => {
       if (document.visibilityState !== "visible") return;
       setIndice((i) => (i + 1) % projetos.length);
     }, espera);
     return () => window.clearTimeout(t);
-  }, [pausado, arrastando, modalAberto, visivel, indice, retomarEm]);
+  }, [focoTeclado, arrastando, modalAberto, expandido, visivel, indice, retomarEm]);
+
+  // Com Ver mais ou simulação abertos, o agentezinho sai da frente
+  // para não cobrir texto nem botão.
+  useEffect(() => {
+    window.dispatchEvent(
+      new CustomEvent("portfolio-camada-aberta", {
+        detail: expandido || modalAberto,
+      }),
+    );
+  }, [expandido, modalAberto]);
+
+  // O trilho anima a altura com a mesma duração, curva e quadro de
+  // início da animação dos detalhes, para os dois andarem juntos:
+  // sem corte embaixo, sem buraco sobrando. Antes era uma transição
+  // CSS própria competindo com grid-template-rows, e depois um
+  // acompanhamento por requestAnimationFrame que ficava um quadro
+  // atrás da altura real. WAAPI nos dois, sincronizado, resolve.
+  useLayoutEffect(() => {
+    if (indiceAnteriorRef.current !== indice) return;
+    const trilho = trilhoRef.current;
+    const slide = slidesRef.current[indice];
+    if (!trilho || !slide) return;
+    const detalhes = slide.querySelector<HTMLElement>(
+      `#detalhes-${projetos[indice].id}`,
+    );
+    const interno = detalhes?.firstElementChild as HTMLElement | null;
+    const fimDetalhes = expandido ? (interno?.scrollHeight ?? 0) : 0;
+    const destino =
+      slide.offsetHeight - (detalhes?.getBoundingClientRect().height ?? 0) + fimDetalhes;
+    const origem = trilho.getBoundingClientRect().height;
+    trilho.style.height = `${destino}px`;
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      Math.abs(origem - destino) < 1
+    ) {
+      return;
+    }
+    const animacao = trilho.animate(
+      [{ height: `${origem}px` }, { height: `${destino}px` }],
+      {
+        duration: DURACAO_EXPANSAO,
+        easing: CURVA_EXPANSAO,
+        fill: "backwards",
+      },
+    );
+    animacao.onfinish = () => {
+      const atual = slidesRef.current[indice];
+      if (atual) trilho.style.height = `${atual.offsetHeight}px`;
+    };
+    return () => {
+      animacao.onfinish = null;
+      animacao.cancel();
+    };
+  }, [expandido, indice]);
+
+  // Troca de projeto: o trilho anima uma vez para a altura do novo
+  // cartão fechado, na mesma curva do deslize. Na primeira montagem
+  // e no resize, a altura é ajustada direto, sem animação.
+  useLayoutEffect(() => {
+    const trilho = trilhoRef.current;
+    const slide = slidesRef.current[indice];
+    if (!trilho || !slide) return;
+    const primeira = indiceAnteriorRef.current === null;
+    indiceAnteriorRef.current = indice;
+    const destino = slide.offsetHeight;
+    const ajustar = () => {
+      const atual = slidesRef.current[indice];
+      if (atual) trilho.style.height = `${atual.offsetHeight}px`;
+    };
+    window.addEventListener("resize", ajustar);
+    if (
+      primeira ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      trilho.style.height = `${destino}px`;
+      return () => window.removeEventListener("resize", ajustar);
+    }
+    const origem = trilho.getBoundingClientRect().height;
+    trilho.style.height = `${destino}px`;
+    const animacao = trilho.animate(
+      [{ height: `${origem}px` }, { height: `${destino}px` }],
+      {
+        duration: DURACAO_EXPANSAO,
+        easing: CURVA_EXPANSAO,
+        fill: "backwards",
+      },
+    );
+    return () => {
+      animacao.cancel();
+      window.removeEventListener("resize", ajustar);
+    };
+  }, [indice]);
 
   const iniciarArrasto = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
@@ -427,6 +641,7 @@ export function Cases() {
 
   const fecharModal = useCallback(() => {
     setModalAberto(false);
+    setRetomarEm(Date.now() + 7000);
     botaoOrigemRef.current?.focus();
   }, []);
 
@@ -437,15 +652,18 @@ export function Cases() {
       aria-labelledby="cases-titulo"
       aria-roledescription="carrossel"
       className="mx-auto max-w-6xl scroll-mt-20 px-4 pb-4 pt-8 sm:px-6"
-      onPointerEnter={(e) => {
-        if (e.pointerType === "mouse") setPausado(true);
+      onFocus={(e) => {
+        // Só o foco de teclado pausa o avanço, para o cartão não
+        // deslizar debaixo de quem está navegando por Tab. O foco
+        // que fica depois do clique não trava a retomada.
+        if ((e.target as HTMLElement).matches?.(":focus-visible")) {
+          setFocoTeclado(true);
+        }
       }}
-      onPointerLeave={(e) => {
-        if (e.pointerType === "mouse") setPausado(false);
-      }}
-      onFocus={() => setPausado(true)}
       onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node)) setPausado(false);
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+          setFocoTeclado(false);
+        }
       }}
     >
       <h2 id="cases-titulo" className="text-2xl font-bold tracking-tight sm:text-3xl">
@@ -458,6 +676,7 @@ export function Cases() {
       </p>
 
       <div
+        ref={trilhoRef}
         className={`mt-5 touch-pan-y select-none overflow-hidden ${
           arrastando ? "cursor-grabbing" : "cursor-grab"
         }`}
@@ -474,17 +693,28 @@ export function Cases() {
         }}
       >
         <div
-          className="trilho-carrossel flex items-stretch"
+          className="trilho-carrossel flex items-start"
           style={{
             transform: `translateX(calc(-${indice * 100}% + ${arrastoPx}px))`,
             transition: arrastando ? "none" : undefined,
           }}
         >
           {projetos.map((projeto, i) => (
-            <div key={projeto.id} className="flex w-full min-w-0 shrink-0 px-0.5 py-0.5">
+            <div
+              key={projeto.id}
+              ref={(el) => {
+                slidesRef.current[i] = el;
+              }}
+              className="flex w-full min-w-0 shrink-0 px-1 py-1"
+            >
               <CartaoProjeto
                 projeto={projeto}
                 ativo={i === indice}
+                expandido={i === indice && expandido}
+                onAlternar={() => {
+                  adiarAutomatico();
+                  setExpandido((v) => !v);
+                }}
                 onTestar={abrirModal}
               />
             </div>
