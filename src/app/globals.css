@@ -219,3 +219,65 @@ a:active {
     transition: none;
   }
 }
+
+/* Fluxo-assinatura: linha se desenha e os nós acendem em sequência */
+.fluxo-linha {
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+.fluxo-linha.fluxo-desenhando {
+  animation: fluxo-desenhar 2.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes fluxo-desenhar {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.fluxo-no {
+  opacity: 0.3;
+}
+.fluxo-no.fluxo-desenhando {
+  animation: fluxo-acender 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes fluxo-acender {
+  from {
+    opacity: 0.3;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Agentezinho: respiro leve, sem pesar */
+@keyframes agentezinho-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+.agentezinho-bob {
+  animation: agentezinho-bob 2.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Fluxo já nasce desenhado e parado; agentezinho sem respiro */
+  .fluxo-linha {
+    transform: scaleX(1);
+  }
+  .fluxo-no {
+    opacity: 1;
+  }
+  .fluxo-linha.fluxo-desenhando,
+  .fluxo-no.fluxo-desenhando,
+  .agentezinho-bob {
+    animation: none;
+  }
+}

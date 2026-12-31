@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { site } from "@/data/site";
+import { FluxoAssinatura, RelogioRio } from "./Assinatura";
 
 export function Hero() {
   return (
@@ -7,7 +8,7 @@ export function Hero() {
       <div className="grid items-center gap-6 md:grid-cols-[1.25fr_0.75fr] md:gap-8">
         <div className="surgir">
           <p className="font-mono text-[11px] font-medium uppercase tracking-widest text-acento sm:text-xs">
-            {site.disponibilidade}
+            <RelogioRio /> · remoto ou híbrido · 5 anos de experiência
           </p>
           <h1 className="mt-2 text-[clamp(1.7rem,8vw,2rem)] font-extrabold leading-[1.05] tracking-tight sm:mt-3 sm:text-5xl lg:text-6xl">
             <span className="block whitespace-nowrap">Automatizo o que</span>
@@ -50,6 +51,7 @@ export function Hero() {
           </figcaption>
         </figure>
       </div>
+      <FluxoAssinatura />
     </section>
   );
 }
