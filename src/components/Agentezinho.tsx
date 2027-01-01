@@ -6,7 +6,11 @@ import { useEffect, useRef, useState } from "react";
 // por ele em 31/12/2026. Os quadros vieram da folha dele, só
 // separados aqui, sem fundo, sem borda branca e com os brilhinhos
 // das poses preservados. O andando foi refeito por ele com as
-// pernas alternadas; o segundo quadro é o espelho dessa pose. Acompanha a visita animado, nunca estático: pisca, balança
+// pernas alternadas; o segundo passo foi montado a partir desse
+// quadro alternando só pernas e bracinhos, com cabeça e tronco na
+// mesma orientação, para parecer andando e não girando. O espelho
+// só entra para mudar a direção (esquerda ou direita), nunca como
+// troca de passo. Acompanha a visita animado, nunca estático: pisca, balança
 // de leve, anda ao se mover, acena ao chegar, comemora no clique,
 // pensa e toma chá quando fica parado um tempo.
 // Desktop com ponteiro fino: segue o cursor com atraso suave,
@@ -63,6 +67,8 @@ export function Agentezinho() {
     const ponteiroFino = window.matchMedia(
       "(hover: hover) and (pointer: fine)",
     ).matches;
+    // Toque: no canto inferior direito, virado para dentro da tela.
+    if (!ponteiroFino) setEspelhado(true);
 
     const largura = 63;
     const altura = 67;
@@ -121,7 +127,9 @@ export function Agentezinho() {
         balanco = Math.max(-10, Math.min(10, balanco + delta * 0.08));
         andando = true;
         ultimoMovimento = performance.now();
-        espelhar(delta < 0);
+        // No canto ele fica virado para dentro da tela, sempre igual:
+        // a rolagem troca o passo, nunca espelha o personagem.
+        espelhar(true);
       }
     };
 
@@ -136,21 +144,22 @@ export function Agentezinho() {
         andando = distancia > 26;
         if (andando) {
           ultimoMovimento = agora;
-          if (Math.abs(dx) > 6) espelhar(dx < 0);
+          // Espelho só para direção, com folga para não virar e
+          // desvirar perto do cursor.
+          if (Math.abs(dx) > 24) espelhar(dx < 0);
         } else if (estavaAndando && distancia > 4) {
           fazerGesto("acenando", 900);
         }
         x += dx * 0.085;
         y += dy * 0.085;
-        inclinacao = Math.max(-7, Math.min(7, dx * 0.03));
+        inclinacao = Math.max(-3, Math.min(3, dx * 0.015));
       } else {
         balanco *= 0.92;
         if (Math.abs(balanco) < 0.6) andando = false;
         x = window.innerWidth - largura - 12;
         y = window.innerHeight - altura - 16 + balanco;
-        inclinacao = balanco * 0.5;
+        inclinacao = Math.max(-3, Math.min(3, balanco * 0.3));
       }
-      el.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${inclinacao}deg)`;
 
       if (andando) {
         if (agora - ultimoPasso > 170) {
@@ -158,6 +167,15 @@ export function Agentezinho() {
           passoAndando = !passoAndando;
         }
         mostrar(passoAndando ? "andando-1" : "andando-2");
+      }
+      // Sobe e desce leve e balanço de um grau e meio a cada passo,
+      // sincronizados com a troca de perna, sem girar o personagem.
+      const sobeDesce = andando ? (passoAndando ? -2.5 : 0) : 0;
+      const balancoPasso = andando ? (passoAndando ? -1.5 : 1.5) : 0;
+      el.style.transform = `translate3d(${x}px, ${y + sobeDesce}px, 0) rotate(${inclinacao + balancoPasso}deg)`;
+
+      if (andando) {
+        // quadro já trocado acima
       } else if (agora < gestoAte) {
         mostrar(gesto);
       } else if (agora < piscandoAte) {
