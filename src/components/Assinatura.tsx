@@ -86,7 +86,7 @@ export function FluxoAssinatura() {
       type="button"
       onClick={redesenhar}
       aria-label="Fluxo de automação do Wallace. Toque para desenhar de novo."
-      className="mt-6 block w-full rounded-[24px] border border-linha bg-superficie p-5 text-left sm:mt-8 sm:p-6"
+      className="mt-6 block w-full rounded-[24px] border border-linha bg-superficie p-5 text-left sm:mt-8 sm:p-6 lg:mt-6 lg:p-5"
     >
       <span className="flex flex-wrap items-baseline justify-between gap-2">
         <span className="font-mono text-[11px] font-medium uppercase tracking-widest text-acento sm:text-xs">

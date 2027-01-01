@@ -23,13 +23,13 @@ const STACK = [
 function CabecCracha({ escuro = false }: { escuro?: boolean }) {
   return (
     <span
-      className={`relative block shrink-0 px-5 pb-3.5 pt-4 ${
+      className={`relative block shrink-0 px-5 pb-3.5 pt-4 lg:pb-2.5 lg:pt-3 ${
         escuro ? "bg-sobre-primario/10" : "bg-primario text-sobre-primario"
       }`}
     >
       <span
         aria-hidden="true"
-        className={`mx-auto mb-3 block h-2.5 w-14 rounded-full ${
+        className={`mx-auto mb-3 block h-2.5 w-14 rounded-full lg:mb-2 ${
           escuro ? "bg-sobre-primario/25" : "bg-sobre-primario/30"
         }`}
       />
@@ -43,7 +43,7 @@ function CabecCracha({ escuro = false }: { escuro?: boolean }) {
 function RodapeCracha({ escuro = false }: { escuro?: boolean }) {
   return (
     <span
-      className={`mt-auto flex items-center justify-between gap-2 px-0 pt-5 font-mono text-[11px] font-medium uppercase tracking-[0.08em] ${
+      className={`mt-auto flex items-center justify-between gap-2 px-0 pt-5 lg:pt-3 font-mono text-[11px] font-medium uppercase tracking-[0.08em] ${
         escuro ? "text-sobre-primario/70" : "text-acento"
       }`}
     >
@@ -59,12 +59,12 @@ export function CartaoFlutuante() {
   const [virado, setVirado] = useState(false);
 
   return (
-    <div className="mx-auto w-full max-w-[22rem] sm:max-w-[23rem] lg:max-w-[24rem]">
+    <div className="mx-auto w-full max-w-[22rem] sm:max-w-[23rem] lg:mx-0 lg:max-w-[24rem] lg:justify-self-end">
       <div className="cracha-pendulo">
       {/* Cordão do crachá */}
       <div aria-hidden="true" className="relative z-10 mx-auto -mb-3 w-10">
-        <div className="flex h-16 items-center justify-center overflow-hidden rounded-b-md bg-acento-forte shadow-[0_6px_16px_rgba(10,13,17,0.18)]">
-          <span className="whitespace-nowrap font-mono text-[9px] font-semibold uppercase tracking-[0.18em] text-sobre-acento [writing-mode:vertical-rl]">
+        <div className="flex h-16 items-center justify-center overflow-hidden rounded-b-md bg-acento-forte shadow-[0_6px_16px_rgba(10,13,17,0.18)] lg:h-9">
+          <span className="whitespace-nowrap font-mono text-[9px] font-semibold uppercase tracking-[0.18em] text-sobre-acento [writing-mode:vertical-rl] lg:hidden">
             Wallace Pereira
           </span>
         </div>
@@ -89,9 +89,9 @@ export function CartaoFlutuante() {
             }`}
           >
             <CabecCracha />
-            <span className="flex flex-1 flex-col p-5">
+            <span className="flex flex-1 flex-col p-5 lg:px-5 lg:py-4">
               <span className="flex items-center gap-4">
-                <span className="relative block h-28 w-28 shrink-0 overflow-hidden rounded-[14px] sm:h-32 sm:w-32">
+                <span className="relative block h-28 w-28 shrink-0 overflow-hidden rounded-[14px] sm:h-32 sm:w-32 lg:h-24 lg:w-24">
                   <Image
                     src="/images/wallace.webp"
                     alt=""
@@ -114,28 +114,28 @@ export function CartaoFlutuante() {
                 </span>
               </span>
 
-              <span className="mt-5 block border-t border-dashed border-linha pt-4">
+              <span className="mt-5 block border-t border-dashed border-linha pt-4 lg:mt-4 lg:pt-3">
                 <span className="block font-mono text-[10px] font-medium uppercase tracking-widest text-acento">
                   cargo
                 </span>
                 <span className="mt-1 block text-base font-semibold leading-relaxed">
                   {site.cargo}
                 </span>
-                <span className="mt-1.5 block text-[15px] leading-relaxed text-grafite-suave">
+                <span className="mt-1.5 block text-[15px] leading-relaxed text-grafite-suave lg:hidden">
                   Automatizo o trabalho repetitivo da operação, com humano
                   no controle quando precisa.
                 </span>
               </span>
 
-              <span className="mt-5 block">
+              <span className="mt-5 block lg:mt-4">
                 <span className="block font-mono text-[10px] font-medium uppercase tracking-widest text-acento">
                   stack
                 </span>
-                <span className="mt-2.5 flex flex-wrap gap-1.5">
+                <span className="mt-2.5 flex flex-wrap gap-1.5 lg:mt-2">
                   {STACK.map((item) => (
                     <span
                       key={item}
-                      className="whitespace-nowrap rounded-full border border-linha bg-apoio px-2 py-1.5 text-[11px] font-semibold sm:px-2.5 sm:text-xs"
+                      className="whitespace-nowrap rounded-full border border-linha bg-apoio px-2 py-1.5 text-[11px] font-semibold sm:px-2.5 sm:text-xs lg:py-1"
                     >
                       {item}
                     </span>
@@ -156,21 +156,21 @@ export function CartaoFlutuante() {
             }`}
           >
             <CabecCracha escuro />
-            <div className="flex flex-1 flex-col p-5">
+            <div className="flex flex-1 flex-col p-5 lg:px-5 lg:py-4">
               <p className="font-mono text-[10px] font-medium uppercase tracking-widest text-sobre-primario/70">
                 fora do código
               </p>
-              <p className="mt-4 text-xl leading-relaxed">
+              <p className="mt-4 text-xl leading-relaxed lg:mt-2 lg:text-lg">
                 Chá em vez de café, Ghibli na prateleira e quatro
                 calopsitas fazendo barulho em casa.
               </p>
-              <ul className="mt-8 space-y-3 text-sm font-semibold">
+              <ul className="mt-8 space-y-3 text-sm font-semibold lg:mt-4 lg:space-y-2">
                 <li>
                   <a
                     href={`mailto:${site.email}`}
                     tabIndex={virado ? 0 : -1}
                     onClick={(e) => e.stopPropagation()}
-                    className="flex min-h-12 items-center justify-between rounded-[12px] bg-sobre-primario/10 px-4 transition hover:bg-sobre-primario/20"
+                    className="flex min-h-12 items-center justify-between lg:min-h-11 rounded-[12px] bg-sobre-primario/10 px-4 transition hover:bg-sobre-primario/20"
                   >
                     E-mail
                     <span className="truncate pl-2 font-mono text-xs font-normal">
@@ -185,7 +185,7 @@ export function CartaoFlutuante() {
                     rel="noreferrer"
                     tabIndex={virado ? 0 : -1}
                     onClick={(e) => e.stopPropagation()}
-                    className="flex min-h-12 items-center justify-between rounded-[12px] bg-sobre-primario/10 px-4 transition hover:bg-sobre-primario/20"
+                    className="flex min-h-12 items-center justify-between lg:min-h-11 rounded-[12px] bg-sobre-primario/10 px-4 transition hover:bg-sobre-primario/20"
                   >
                     LinkedIn
                     <span aria-hidden="true">↗</span>
@@ -198,7 +198,7 @@ export function CartaoFlutuante() {
                     rel="noreferrer"
                     tabIndex={virado ? 0 : -1}
                     onClick={(e) => e.stopPropagation()}
-                    className="flex min-h-12 items-center justify-between rounded-[12px] bg-sobre-primario/10 px-4 transition hover:bg-sobre-primario/20"
+                    className="flex min-h-12 items-center justify-between lg:min-h-11 rounded-[12px] bg-sobre-primario/10 px-4 transition hover:bg-sobre-primario/20"
                   >
                     GitHub
                     <span aria-hidden="true">↗</span>
@@ -211,7 +211,7 @@ export function CartaoFlutuante() {
         </div>
       </div>
       </div>
-      <p className="mt-2 text-center font-mono text-sm text-grafite-suave">
+      <p className="mt-2 text-center font-mono text-sm text-grafite-suave lg:hidden">
         {site.nome} · Rio de Janeiro
       </p>
     </div>
