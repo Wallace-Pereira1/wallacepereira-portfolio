@@ -1,25 +1,49 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
-// Agentezinho que acompanha a visita, pedido do Wallace em 31/12/2026.
-// Desktop com ponteiro fino: segue o cursor com atraso suave, deslocado
-// para não cobrir leitura nem clique. Toque: fica no canto inferior
-// direito e se mexe de leve com a rolagem, sem perseguir o dedo.
-// pointer-events none sempre, decorativo, e parado com reduzir movimento.
-// Some da frente quando Ver mais ou a simulação estão abertos e
-// esmaece sobre botão ou link, para nunca cobrir conteúdo nem clique.
+// Mascote do Wallace: cogumelo vermelho de fone, gerado por ele em
+// 31/12/2026 e recortado dos quadros que ele mandou, sem fundo e sem
+// halo. Acompanha a visita animado, nunca estático: pisca, balança
+// de leve, anda ao se mover, acena ao chegar, comemora no clique,
+// pensa e toma chá quando fica parado um tempo.
+// Desktop com ponteiro fino: segue o cursor com atraso suave,
+// deslocado para não cobrir leitura nem clique. Toque: fica no canto
+// inferior direito, anda com a rolagem e se mexe de leve, sem
+// perseguir o dedo. pointer-events none sempre, decorativo, e
+// parado com reduzir movimento. Some da frente quando Ver mais ou a
+// simulação estão abertos e esmaece sobre botão ou link.
+const QUADROS = [
+  "parado",
+  "piscando",
+  "acenando",
+  "pensando",
+  "comemorando",
+  "andando-1",
+  "andando-2",
+  "cha",
+] as const;
+type Quadro = (typeof QUADROS)[number];
+
 export function Agentezinho() {
   const ref = useRef<HTMLDivElement | null>(null);
+  const [quadro, setQuadro] = useState<Quadro>("acenando");
+  const [espelhado, setEspelhado] = useState(false);
 
   useEffect(() => {
+    // Pré-carrega os quadros para a troca não piscar.
+    QUADROS.forEach((nome) => {
+      const imagem = new Image();
+      imagem.src = `/images/cogumelo/${nome}.webp`;
+    });
+
     const el = ref.current;
     if (!el) return;
 
     let camadaAberta = false;
     let sobreInterativo = false;
     const aplicarOpacidade = () => {
-      el.style.opacity = camadaAberta ? "0" : sobreInterativo ? "0" : "1";
+      el.style.opacity = camadaAberta || sobreInterativo ? "0" : "1";
       el.style.visibility = camadaAberta ? "hidden" : "visible";
     };
     const aoAbrirCamada = (e: Event) => {
@@ -29,6 +53,7 @@ export function Agentezinho() {
     window.addEventListener("portfolio-camada-aberta", aoAbrirCamada);
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setQuadro("parado");
       return () =>
         window.removeEventListener("portfolio-camada-aberta", aoAbrirCamada);
     }
@@ -37,62 +62,130 @@ export function Agentezinho() {
       "(hover: hover) and (pointer: fine)",
     ).matches;
 
-    const tamanho = 46;
-    let x = window.innerWidth - tamanho - 18;
-    let y = window.innerHeight - tamanho - 22;
+    const largura = 56;
+    const altura = 67;
+    let x = window.innerWidth - largura - 16;
+    let y = window.innerHeight - altura - 18;
     let alvoX = x;
     let alvoY = y;
     let ultimoScroll = window.scrollY;
     let balanco = 0;
-    let quadro = 0;
+    let quadroAnimacao = 0;
     let ativo = true;
+    let andando = false;
+    let passoAndando = false;
+    let ultimoPasso = 0;
+    let ultimoMovimento = performance.now();
+    let gestoAte = performance.now() + 1400; // acena ao chegar
+    let gesto: Quadro = "acenando";
+    let piscandoAte = 0;
+    let proximaPiscada = performance.now() + 2600;
+    let quadroAtual: Quadro = "acenando";
+    let espelhadoAtual = false;
+
+    const mostrar = (novo: Quadro) => {
+      if (novo !== quadroAtual) {
+        quadroAtual = novo;
+        setQuadro(novo);
+      }
+    };
+    const espelhar = (valor: boolean) => {
+      if (valor !== espelhadoAtual) {
+        espelhadoAtual = valor;
+        setEspelhado(valor);
+      }
+    };
+    const fazerGesto = (qual: Quadro, duracao: number) => {
+      gesto = qual;
+      gestoAte = performance.now() + duracao;
+      ultimoMovimento = performance.now();
+    };
 
     const aoMover = (e: PointerEvent) => {
-      alvoX = Math.min(e.clientX + 20, window.innerWidth - tamanho - 8);
-      alvoY = Math.min(e.clientY + 24, window.innerHeight - tamanho - 8);
+      alvoX = Math.min(e.clientX + 22, window.innerWidth - largura - 8);
+      alvoY = Math.min(e.clientY + 26, window.innerHeight - altura - 8);
       const alvo = e.target as Element | null;
       sobreInterativo = Boolean(
         alvo?.closest?.("button, a, [role='tab'], input, select, textarea"),
       );
       aplicarOpacidade();
     };
+    const aoClicar = () => fazerGesto("comemorando", 1100);
 
     const aoRolar = () => {
       const delta = window.scrollY - ultimoScroll;
       ultimoScroll = window.scrollY;
-      if (!ponteiroFino) {
-        // Balanço leve na direção da rolagem, sem sair do canto.
+      if (!ponteiroFino && Math.abs(delta) > 2) {
         balanco = Math.max(-10, Math.min(10, balanco + delta * 0.08));
+        andando = true;
+        ultimoMovimento = performance.now();
+        espelhar(delta < 0);
       }
     };
 
-    const passo = () => {
+    const passo = (agora: number) => {
       if (!ativo) return;
+      let inclinacao = 0;
       if (ponteiroFino) {
-        x += (alvoX - x) * 0.08;
-        y += (alvoY - y) * 0.08;
-        const inclinacao = Math.max(-8, Math.min(8, (alvoX - x) * 0.04));
-        el.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${inclinacao}deg)`;
+        const dx = alvoX - x;
+        const dy = alvoY - y;
+        const distancia = Math.hypot(dx, dy);
+        const estavaAndando = andando;
+        andando = distancia > 26;
+        if (andando) {
+          ultimoMovimento = agora;
+          if (Math.abs(dx) > 6) espelhar(dx < 0);
+        } else if (estavaAndando && distancia > 4) {
+          fazerGesto("acenando", 900);
+        }
+        x += dx * 0.085;
+        y += dy * 0.085;
+        inclinacao = Math.max(-7, Math.min(7, dx * 0.03));
       } else {
         balanco *= 0.92;
-        const baseX = window.innerWidth - tamanho - 14;
-        const baseY = window.innerHeight - tamanho - 18;
-        el.style.transform = `translate3d(${baseX}px, ${baseY + balanco}px, 0) rotate(${balanco * 0.5}deg)`;
+        if (Math.abs(balanco) < 0.6) andando = false;
+        x = window.innerWidth - largura - 12;
+        y = window.innerHeight - altura - 16 + balanco;
+        inclinacao = balanco * 0.5;
       }
-      quadro = requestAnimationFrame(passo);
+      el.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${inclinacao}deg)`;
+
+      if (andando) {
+        if (agora - ultimoPasso > 170) {
+          ultimoPasso = agora;
+          passoAndando = !passoAndando;
+        }
+        mostrar(passoAndando ? "andando-1" : "andando-2");
+      } else if (agora < gestoAte) {
+        mostrar(gesto);
+      } else if (agora < piscandoAte) {
+        mostrar("piscando");
+      } else {
+        const paradoHa = agora - ultimoMovimento;
+        if (paradoHa > 26000) mostrar("cha");
+        else if (paradoHa > 14000) mostrar("pensando");
+        else mostrar("parado");
+        if (agora > proximaPiscada) {
+          piscandoAte = agora + 190;
+          proximaPiscada = agora + 2400 + Math.random() * 2600;
+        }
+      }
+      quadroAnimacao = requestAnimationFrame(passo);
     };
 
     if (ponteiroFino) {
       window.addEventListener("pointermove", aoMover, { passive: true });
+      window.addEventListener("pointerdown", aoClicar, { passive: true });
     }
     window.addEventListener("scroll", aoRolar, { passive: true });
-    quadro = requestAnimationFrame(passo);
+    quadroAnimacao = requestAnimationFrame(passo);
 
     return () => {
       ativo = false;
-      cancelAnimationFrame(quadro);
+      cancelAnimationFrame(quadroAnimacao);
       window.removeEventListener("portfolio-camada-aberta", aoAbrirCamada);
       window.removeEventListener("pointermove", aoMover);
+      window.removeEventListener("pointerdown", aoClicar);
       window.removeEventListener("scroll", aoRolar);
     };
   }, []);
@@ -101,52 +194,26 @@ export function Agentezinho() {
     <div
       ref={ref}
       aria-hidden="true"
-      className="pointer-events-none fixed left-0 top-0 z-30 h-[46px] w-[46px] select-none transition-opacity duration-300"
+      className="pointer-events-none fixed left-0 top-0 z-30 h-[67px] w-[56px] select-none transition-opacity duration-300"
       style={{
         transform:
-          "translate3d(calc(100vw - 60px), calc(100dvh - 68px), 0)",
+          "translate3d(calc(100vw - 68px), calc(100dvh - 83px), 0)",
       }}
     >
-      <svg
-        viewBox="0 0 64 64"
-        className="agentezinho-bob h-full w-full drop-shadow-[0_4px_10px_rgba(10,13,17,0.25)]"
-        role="presentation"
+      <div
+        className="h-full w-full"
+        style={{ transform: espelhado ? "scaleX(-1)" : undefined }}
       >
-        {/* anteninha com pontinho */}
-        <path
-          d="M32 12c0-4 2-6 5-7"
-          fill="none"
-          stroke="var(--color-acento)"
-          strokeWidth="3"
-          strokeLinecap="round"
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={`/images/cogumelo/${quadro}.webp`}
+          alt=""
+          width={192}
+          height={229}
+          draggable={false}
+          className="agentezinho-bob h-full w-full object-contain drop-shadow-[0_4px_8px_rgba(10,13,17,0.22)]"
         />
-        <circle cx="38.5" cy="4.5" r="3" fill="var(--color-acento)" />
-        {/* corpo blob */}
-        <path
-          d="M32 12c11 0 19 8.5 19 20 0 6-2.5 10.5-6 13.5V52a6 6 0 0 1-6 6H25a6 6 0 0 1-6-6v-6.5C15.5 42.5 13 38 13 32c0-11.5 8-20 19-20Z"
-          fill="var(--color-primario)"
-        />
-        {/* barriguinha clara */}
-        <ellipse cx="32" cy="45" rx="9" ry="8" fill="var(--color-sobre-primario)" opacity="0.16" />
-        {/* olhos de pontinho e sorriso */}
-        <circle cx="25" cy="30" r="2.6" fill="var(--color-sobre-primario)" />
-        <circle cx="39" cy="30" r="2.6" fill="var(--color-sobre-primario)" />
-        <path
-          d="M27.5 37c1.4 1.8 3 2.6 4.5 2.6s3.1-.8 4.5-2.6"
-          fill="none"
-          stroke="var(--color-sobre-primario)"
-          strokeWidth="2.6"
-          strokeLinecap="round"
-        />
-        {/* bracinho acenando de leve */}
-        <path
-          d="M50 36c3.5-1 6-3.5 7-7"
-          fill="none"
-          stroke="var(--color-primario)"
-          strokeWidth="5"
-          strokeLinecap="round"
-        />
-      </svg>
+      </div>
     </div>
   );
 }
