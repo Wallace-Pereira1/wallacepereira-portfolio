@@ -60,6 +60,7 @@ export function CartaoFlutuante() {
 
   return (
     <div className="mx-auto w-full max-w-[22rem] sm:max-w-[23rem] lg:max-w-[24rem]">
+      <div className="cracha-pendulo">
       {/* Cordão do crachá */}
       <div aria-hidden="true" className="relative z-10 mx-auto -mb-3 w-10">
         <div className="flex h-16 items-center justify-center overflow-hidden rounded-b-md bg-acento-forte shadow-[0_6px_16px_rgba(10,13,17,0.18)]">
@@ -208,6 +209,7 @@ export function CartaoFlutuante() {
             </div>
           </div>
         </div>
+      </div>
       </div>
       <p className="mt-2 text-center font-mono text-sm text-grafite-suave">
         {site.nome} · Rio de Janeiro
