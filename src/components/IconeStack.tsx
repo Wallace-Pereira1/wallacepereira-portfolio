@@ -2,8 +2,10 @@
 
 import {
   siAngular,
+  siClaude,
   siClaudecode,
   siCloudflare,
+  siCursor,
   siGit,
   siGithub,
   siN8n,
@@ -23,8 +25,10 @@ import {
 // do texto para não sumirem no tema escuro.
 const iconesOficiais: Record<string, { path: string; cor: string }> = {
   siAngular: { path: siAngular.path, cor: "currentColor" },
+  siClaude: { path: siClaude.path, cor: `#${siClaude.hex}` },
   siClaudecode: { path: siClaudecode.path, cor: `#${siClaudecode.hex}` },
   siCloudflare: { path: siCloudflare.path, cor: `#${siCloudflare.hex}` },
+  siCursor: { path: siCursor.path, cor: "currentColor" },
   siGit: { path: siGit.path, cor: `#${siGit.hex}` },
   siGithub: { path: siGithub.path, cor: "currentColor" },
   siN8n: { path: siN8n.path, cor: `#${siN8n.hex}` },
@@ -55,6 +59,12 @@ const simbolos: Record<string, { path: string; cor: string }> = {
   "simbolo-integracao": { path: "M8 7h11l-3-3M16 17H5l3 3", cor: "#3e6fa3" },
   "simbolo-codex": {
     path: "m5 7 5 5-5 5M12 19h7",
+    cor: "currentColor",
+  },
+  // Higgsfield não está no simple-icons: símbolo próprio de vídeo,
+  // sem copiar o logo da marca.
+  "simbolo-higgsfield": {
+    path: "M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6Zm6 3.5v5l4.5-2.5L10 9.5Z",
     cor: "currentColor",
   },
 };

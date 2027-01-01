@@ -47,8 +47,11 @@ export const frentes: Frente[] = [
     itens: [
       { nome: "Git", icone: "siGit" },
       { nome: "GitHub", icone: "siGithub" },
+      { nome: "Claude", icone: "siClaude" },
       { nome: "Claude Code", icone: "siClaudecode" },
       { nome: "Codex", icone: "simbolo-codex" },
+      { nome: "Cursor", icone: "siCursor" },
+      { nome: "Higgsfield", icone: "simbolo-higgsfield" },
       { nome: "Vercel", icone: "siVercel" },
       { nome: "Cloudflare", icone: "siCloudflare" },
     ],
