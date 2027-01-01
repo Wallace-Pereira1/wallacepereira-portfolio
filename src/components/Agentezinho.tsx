@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 
 // Mascote do Wallace: cogumelo vermelho de fone, gerado e recortado
-// por ele em 31/12/2026. Os 8 quadros vieram da folha dele, só
+// por ele em 31/12/2026. Os quadros vieram da folha dele, só
 // separados aqui, sem fundo, sem borda branca e com os brilhinhos
-// das poses preservados. Acompanha a visita animado, nunca estático: pisca, balança
+// das poses preservados. O andando foi refeito por ele com as
+// pernas alternadas; o segundo quadro é o espelho dessa pose. Acompanha a visita animado, nunca estático: pisca, balança
 // de leve, anda ao se mover, acena ao chegar, comemora no clique,
 // pensa e toma chá quando fica parado um tempo.
 // Desktop com ponteiro fino: segue o cursor com atraso suave,
