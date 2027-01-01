@@ -21,6 +21,8 @@ const arquivos = [
   "public/images/cogumelo/comemorando.webp",
   "public/images/cogumelo/andando-1.webp",
   "public/images/cogumelo/andando-2.webp",
+  "public/images/cogumelo/andando-3.webp",
+  "public/images/cogumelo/andando-4.webp",
   "public/images/cogumelo/cha.webp",
   "src/app/icon.png",
 ];

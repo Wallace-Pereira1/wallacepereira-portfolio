@@ -5,12 +5,11 @@ import { useEffect, useRef, useState } from "react";
 // Mascote do Wallace: cogumelo vermelho de fone, gerado e recortado
 // por ele em 31/12/2026. Os quadros vieram da folha dele, só
 // separados aqui, sem fundo, sem borda branca e com os brilhinhos
-// das poses preservados. O andando foi refeito por ele com as
-// pernas alternadas; o segundo passo foi montado a partir desse
-// quadro alternando só pernas e bracinhos, com cabeça e tronco na
-// mesma orientação, para parecer andando e não girando. O espelho
-// só entra para mudar a direção (esquerda ou direita), nunca como
-// troca de passo. Acompanha a visita animado, nunca estático: pisca, balança
+// das poses preservados. O andando é a folha de 4 quadros inteiros
+// que ele gerou e aprovou em 31/12/2026, ciclo de caminhada sem
+// montar perna ou braço e sem emenda. O espelho só entra para mudar
+// a direção (esquerda ou direita), nunca como troca de passo.
+// Acompanha a visita animado, nunca estático: pisca, balança
 // de leve, anda ao se mover, acena ao chegar, comemora no clique,
 // pensa e toma chá quando fica parado um tempo.
 // Desktop com ponteiro fino: segue o cursor com atraso suave,
@@ -27,9 +26,17 @@ const QUADROS = [
   "comemorando",
   "andando-1",
   "andando-2",
+  "andando-3",
+  "andando-4",
   "cha",
 ] as const;
 type Quadro = (typeof QUADROS)[number];
+const CICLO_ANDANDO: Quadro[] = [
+  "andando-1",
+  "andando-2",
+  "andando-3",
+  "andando-4",
+];
 
 export function Agentezinho() {
   const ref = useRef<HTMLDivElement | null>(null);
@@ -81,7 +88,7 @@ export function Agentezinho() {
     let quadroAnimacao = 0;
     let ativo = true;
     let andando = false;
-    let passoAndando = false;
+    let passoAndando = 0;
     let ultimoPasso = 0;
     let ultimoMovimento = performance.now();
     let gestoAte = performance.now() + 1400; // acena ao chegar
@@ -162,16 +169,17 @@ export function Agentezinho() {
       }
 
       if (andando) {
-        if (agora - ultimoPasso > 170) {
+        if (agora - ultimoPasso > 140) {
           ultimoPasso = agora;
-          passoAndando = !passoAndando;
+          passoAndando = (passoAndando + 1) % CICLO_ANDANDO.length;
         }
-        mostrar(passoAndando ? "andando-1" : "andando-2");
+        mostrar(CICLO_ANDANDO[passoAndando]);
       }
-      // Sobe e desce leve e balanço de um grau e meio a cada passo,
-      // sincronizados com a troca de perna, sem girar o personagem.
-      const sobeDesce = andando ? (passoAndando ? -2.5 : 0) : 0;
-      const balancoPasso = andando ? (passoAndando ? -1.5 : 1.5) : 0;
+      // Sobe e desce leve nos quadros de passagem (2 e 4) e balanço
+      // pequeno alternado, sincronizados com o ciclo, sem girar.
+      const passagem = passoAndando % 2 === 1;
+      const sobeDesce = andando ? (passagem ? -1.5 : 0) : 0;
+      const balancoPasso = andando ? (passoAndando < 2 ? -0.8 : 0.8) : 0;
       el.style.transform = `translate3d(${x}px, ${y + sobeDesce}px, 0) rotate(${inclinacao + balancoPasso}deg)`;
 
       if (andando) {
