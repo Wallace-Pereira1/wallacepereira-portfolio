@@ -14,6 +14,16 @@ const arquivos = [
   "public/favicon.ico",
   "public/images/og.webp",
   "public/images/wallace.webp",
+  "public/images/cogumelo/parado.webp",
+  "public/images/cogumelo/piscando.webp",
+  "public/images/cogumelo/acenando.webp",
+  "public/images/cogumelo/pensando.webp",
+  "public/images/cogumelo/comemorando.webp",
+  "public/images/cogumelo/andando-1.webp",
+  "public/images/cogumelo/andando-2.webp",
+  "public/images/cogumelo/andando-3.webp",
+  "public/images/cogumelo/andando-4.webp",
+  "public/images/cogumelo/cha.webp",
   "src/app/icon.png",
 ];
 

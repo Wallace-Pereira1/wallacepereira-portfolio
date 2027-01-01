@@ -267,19 +267,24 @@ a:active {
   animation: agentezinho-bob 2.6s ease-in-out infinite;
 }
 
-/* Cartão flutuante: flutua leve e vira no toque, clique ou teclado */
-.cartao-flutuante {
-  perspective: 1200px;
-  animation: cartao-flutuar 5s ease-in-out infinite;
+/* Crachá: cordão e cartão balançam juntos, um pêndulo só com
+   origem no topo do cordão, e vira no toque, clique ou teclado */
+.cracha-pendulo {
+  transform-origin: 50% 0;
+  animation: cracha-balancar 5s ease-in-out infinite;
+  will-change: transform;
 }
-@keyframes cartao-flutuar {
+@keyframes cracha-balancar {
   0%,
   100% {
-    transform: translateY(0) rotate(-0.6deg);
+    transform: rotate(-1.1deg);
   }
   50% {
-    transform: translateY(-6px) rotate(0.6deg);
+    transform: rotate(1.1deg);
   }
+}
+.cartao-flutuante {
+  perspective: 1200px;
 }
 .cartao-interno {
   transform-style: preserve-3d;
@@ -297,7 +302,7 @@ a:active {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cartao-flutuante {
+  .cracha-pendulo {
     animation: none;
   }
   .cartao-interno {
@@ -315,4 +320,39 @@ a:active {
   .agentezinho-bob {
     animation: none;
   }
+}
+
+/* Troca de tema: o snapshot do circular reveal achata o 3D e, sem
+   isso, a face escondida do crachá aparece espelhada no Safari.
+   Durante a troca o crachá fica plano, só com a face atual visível,
+   igualzinho ao estado virado ou não. */
+html.tema-trocando .cracha-pendulo {
+  animation: none;
+  transform: none;
+}
+html.tema-trocando .cartao-interno {
+  transform: none;
+  transition: none;
+}
+html.tema-trocando .cartao-verso {
+  transform: none;
+}
+html.tema-trocando .cartao-interno:not(.cartao-virado) .cartao-verso {
+  visibility: hidden;
+}
+html.tema-trocando .cartao-interno.cartao-virado .cartao-frente {
+  visibility: hidden;
+}
+
+/* Circular reveal do tema a partir do sol/lua */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 2;
 }
