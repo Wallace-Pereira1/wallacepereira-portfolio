@@ -1,75 +1,25 @@
 "use client";
 
 import { useState } from "react";
-import {
-  siAngular,
-  siCloudflare,
-  siGit,
-  siN8n,
-  siNodedotjs,
-  siPostgresql,
-  siPython,
-  siReact,
-  siSupabase,
-  siTailwindcss,
-  siTypescript,
-  siVercel,
-} from "simple-icons";
+import { stack, type ItemStack } from "@/data/stack";
+import { IconeStack } from "@/components/IconeStack";
 
-const iconesOficiais: Record<string, { path: string }> = {
-  siAngular,
-  siCloudflare,
-  siGit,
-  siN8n,
-  siNodedotjs,
-  siPostgresql,
-  siPython,
-  siReact,
-  siSupabase,
-  siTailwindcss,
-  siTypescript,
-  siVercel,
-};
-import { frentes } from "@/data/stack";
-
-// Símbolos próprios para o que não tem logo oficial, no mesmo traço simples.
-const simbolos: Record<string, string> = {
-  "simbolo-api": "M4 7h16M4 12h16M4 17h10",
-  "simbolo-agente":
-    "M12 3v3M5 10a7 7 0 0 1 14 0v6a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-6ZM9 14h.01M15 14h.01",
-  "simbolo-webhook": "M13 2 4 14h6l-1 8 9-12h-6l1-8Z",
-  "simbolo-integracao": "M8 7h11l-3-3M16 17H5l3 3",
-};
-
-function Icone({ nome }: { nome: string }) {
-  const simbolo = simbolos[nome];
-  if (simbolo) {
-    return (
-      <svg
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-        className="h-[22px] w-[22px] shrink-0"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d={simbolo} />
-      </svg>
-    );
-  }
-  const icone = iconesOficiais[nome];
-  if (!icone) return null;
+function Pilula({ item }: { item: ItemStack }) {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-[22px] w-[22px] shrink-0" fill="currentColor">
-      <path d={icone.path} />
-    </svg>
+    <li className="flex min-h-11 items-center gap-2 whitespace-nowrap rounded-[14px] border border-linha bg-superficie px-3 py-2 text-sm font-semibold leading-tight text-grafite shadow-[0_1px_2px_rgba(10,13,17,0.05)] transition hover:-translate-y-0.5 hover:border-acento motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+      <IconeStack nome={item.icone} tamanho={20} />
+      <span>{item.nome}</span>
+    </li>
   );
 }
 
+// Só pílulas com ícone e nome, sem filtro, busca ou categoria clicável.
+// As mais pedidas pelas empresas ficam visíveis, o resto abre suave
+// no Ver mais.
 export function Stack() {
-  const [filtro, setFiltro] = useState<string>("todas");
+  const [aberto, setAberto] = useState(false);
+  const visiveis = stack.filter((item) => item.destaque);
+  const restantes = stack.filter((item) => !item.destaque);
 
   return (
     <section
@@ -80,56 +30,58 @@ export function Stack() {
       <h2 id="stack-titulo" className="text-2xl font-bold tracking-tight sm:text-3xl">
         Stack
       </h2>
-      <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap" role="group" aria-label="Filtrar stack por frente">
-        {[{ id: "todas", nome: "Todas" }, ...frentes].map((f) => (
-          <button
-            key={f.id}
-            type="button"
-            aria-pressed={filtro === f.id}
-            onClick={() => setFiltro(f.id)}
-            className={`flex h-11 w-full items-center last:col-span-2 sm:last:col-span-1 justify-center whitespace-nowrap rounded-full px-3 text-sm font-semibold transition sm:w-auto sm:px-4 ${
-              filtro === f.id
-                ? "bg-acento text-sobre-acento"
-                : "border border-grafite hover:bg-grafite hover:text-fundo"
-            }`}
-          >
-            {f.nome}
-          </button>
+      <ul className="mt-5 flex flex-wrap gap-2">
+        {visiveis.map((item) => (
+          <Pilula key={item.nome} item={item} />
         ))}
+      </ul>
+      <div
+        id="stack-mais"
+        aria-hidden={!aberto}
+        inert={!aberto}
+        className="grid"
+        style={{
+          gridTemplateRows: aberto ? "1fr" : "0fr",
+          opacity: aberto ? 1 : 0,
+          // Inline porque a transição global de cor em globals.css,
+          // sem layer, vence a utility do Tailwind. O reduced motion
+          // global encurta a duração com !important.
+          transition:
+            "grid-template-rows 0.5s ease-in-out, opacity 0.5s ease-in-out",
+        }}
+      >
+        <div className="min-h-0 overflow-hidden">
+          <ul className="mt-2 flex flex-wrap gap-2">
+            {restantes.map((item) => (
+              <Pilula key={item.nome} item={item} />
+            ))}
+          </ul>
+        </div>
       </div>
-
-      <div className="mt-6 grid items-stretch gap-3 md:grid-cols-2">
-        {frentes.map((frente) => {
-          const acesa = filtro === "todas" || filtro === frente.id;
-          return (
-            <div
-              key={frente.id}
-              className={`rounded-2xl border border-linha bg-superficie p-4 transition-opacity duration-300 sm:p-5 ${acesa ? "opacity-100" : "opacity-35"}`}
-            >
-              <h3
-                className={`text-sm font-bold uppercase tracking-wide ${
-                  filtro === frente.id ? "text-acento" : ""
-                }`}
-              >
-                {frente.nome}
-              </h3>
-              <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1">
-                {frente.itens.map((item) => (
-                  <li
-                    key={item.nome}
-                    className="flex min-h-11 items-center gap-2.5 text-sm font-medium leading-tight text-grafite transition hover:text-acento"
-                  >
-                    <span className="flex w-[22px] shrink-0 items-center justify-center">
-                      <Icone nome={item.icone} />
-                    </span>
-                    <span>{item.nome}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          );
-        })}
-      </div>
+      <button
+        type="button"
+        aria-expanded={aberto}
+        aria-controls="stack-mais"
+        onClick={() => setAberto(!aberto)}
+        className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-grafite px-4 text-sm font-semibold transition hover:bg-grafite hover:text-fundo motion-reduce:transition-none"
+      >
+        {aberto ? "Ver menos" : `Ver mais ${restantes.length} stacks`}
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          width="16"
+          height="16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          style={{ transition: "transform 0.5s ease-in-out" }}
+          className={aberto ? "rotate-180" : ""}
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
     </section>
   );
 }

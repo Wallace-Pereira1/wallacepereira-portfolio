@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import { site } from "@/data/site";
+import { IconeStack } from "@/components/IconeStack";
 
 // Crachá flutuante adaptado da ideia de cartão que vira, sem copiar
 // layout, texto ou cores da referência: cordão, furo, foto, cargo,
@@ -10,14 +11,14 @@ import { site } from "@/data/site";
 // e gelo. Mesmo gesto dos dois lados, mesmo rótulo "virar". Os links
 // de contato do verso não viram o crachá.
 const STACK = [
-  "React",
-  "Angular",
-  "Node.js",
-  "TypeScript",
-  "n8n",
-  "PostgreSQL",
-  "Agentes de IA",
-  "RAG",
+  { nome: "React", icone: "siReact" },
+  { nome: "Angular", icone: "siAngular" },
+  { nome: "Node.js", icone: "siNodedotjs" },
+  { nome: "TypeScript", icone: "siTypescript" },
+  { nome: "n8n", icone: "siN8n" },
+  { nome: "PostgreSQL", icone: "siPostgresql" },
+  { nome: "Agentes de IA", icone: "simbolo-agente" },
+  { nome: "RAG", icone: "simbolo-rag" },
 ];
 
 function CabecCracha({ escuro = false }: { escuro?: boolean }) {
@@ -134,10 +135,11 @@ export function CartaoFlutuante() {
                 <span className="mt-2.5 flex flex-wrap gap-1.5 lg:mt-2">
                   {STACK.map((item) => (
                     <span
-                      key={item}
-                      className="whitespace-nowrap rounded-full border border-linha bg-apoio px-2 py-1.5 text-[11px] font-semibold sm:px-2.5 sm:text-xs lg:py-1"
+                      key={item.nome}
+                      className="flex items-center gap-1 whitespace-nowrap rounded-full border border-linha bg-superficie px-1.5 py-1.5 text-[10px] font-semibold sm:px-2 sm:text-[11px] lg:py-1"
                     >
-                      {item}
+                      <IconeStack nome={item.icone} tamanho={12} />
+                      {item.nome}
                     </span>
                   ))}
                 </span>
