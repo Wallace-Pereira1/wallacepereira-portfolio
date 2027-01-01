@@ -13,6 +13,7 @@ const arquivos = [
   "public/curriculo-wallace-pereira.pdf",
   "public/favicon.ico",
   "public/images/og.webp",
+  "public/images/og.png",
   "public/images/wallace.webp",
   "public/images/cogumelo/parado.webp",
   "public/images/cogumelo/piscando.webp",
