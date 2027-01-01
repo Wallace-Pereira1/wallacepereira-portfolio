@@ -36,7 +36,7 @@ export const metadata: Metadata = {
         url: "/images/og.png",
         width: 1200,
         height: 630,
-        alt: `Capa de ${site.nome}, ${site.cargo}, com crachá e o Mushinho`,
+        alt: `Capa de ${site.nome}, ${site.cargo}, com crachá`,
       },
     ],
   },
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
     images: [
       {
         url: "/images/og.png",
-        alt: `Capa de ${site.nome}, ${site.cargo}, com crachá e o Mushinho`,
+        alt: `Capa de ${site.nome}, ${site.cargo}, com crachá`,
       },
     ],
   },
