@@ -33,10 +33,10 @@ export const metadata: Metadata = {
     description: descricao,
     images: [
       {
-        url: "/images/og.webp",
+        url: "/images/og.png",
         width: 1200,
         height: 630,
-        alt: `Foto de ${site.nome} ao lado do nome e do cargo ${site.cargo}`,
+        alt: `Capa de ${site.nome}, ${site.cargo}, com crachá e o Mushinho`,
       },
     ],
   },
@@ -46,8 +46,8 @@ export const metadata: Metadata = {
     description: descricao,
     images: [
       {
-        url: "/images/og.webp",
-        alt: `Foto de ${site.nome} ao lado do nome e do cargo ${site.cargo}`,
+        url: "/images/og.png",
+        alt: `Capa de ${site.nome}, ${site.cargo}, com crachá e o Mushinho`,
       },
     ],
   },
