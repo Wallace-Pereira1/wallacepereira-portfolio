@@ -317,6 +317,27 @@ a:active {
   }
 }
 
+/* Troca de tema: o snapshot do circular reveal achata o 3D e, sem
+   isso, a face escondida do crachá aparece espelhada no Safari.
+   Durante a troca o crachá fica plano, só com a face atual visível,
+   igualzinho ao estado virado ou não. */
+html.tema-trocando .cartao-flutuante {
+  animation: none;
+}
+html.tema-trocando .cartao-interno {
+  transform: none;
+  transition: none;
+}
+html.tema-trocando .cartao-verso {
+  transform: none;
+}
+html.tema-trocando .cartao-interno:not(.cartao-virado) .cartao-verso {
+  visibility: hidden;
+}
+html.tema-trocando .cartao-interno.cartao-virado .cartao-frente {
+  visibility: hidden;
+}
+
 /* Circular reveal do tema a partir do sol/lua */
 ::view-transition-old(root),
 ::view-transition-new(root) {

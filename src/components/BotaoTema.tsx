@@ -47,6 +47,11 @@ export function BotaoTema() {
     );
     const doc = document as ComViewTransition;
 
+    // Achata o crachá 3D antes do snapshot: sem isso a face escondida
+    // aparece espelhada durante o reveal no Safari.
+    document.documentElement.classList.add("tema-trocando");
+    void document.body.offsetHeight;
+
     if (doc.startViewTransition) {
       animando.current = true;
       const transicao = doc.startViewTransition(() => aplicar(novo));
@@ -70,6 +75,7 @@ export function BotaoTema() {
       transicao.finished
         .catch(() => undefined)
         .finally(() => {
+          document.documentElement.classList.remove("tema-trocando");
           animando.current = false;
         });
       return;
@@ -103,6 +109,7 @@ export function BotaoTema() {
       .finally(() => {
         aplicar(novo);
         circulo.remove();
+        document.documentElement.classList.remove("tema-trocando");
         animando.current = false;
       });
   };

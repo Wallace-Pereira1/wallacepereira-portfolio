@@ -9,7 +9,16 @@ import { site } from "@/data/site";
 // stack em pílulas, na paleta grafite
 // e gelo. Mesmo gesto dos dois lados, mesmo rótulo "virar". Os links
 // de contato do verso não viram o crachá.
-const STACK = ["React", "Angular", "Node.js", "n8n", "PostgreSQL"];
+const STACK = [
+  "React",
+  "Angular",
+  "Node.js",
+  "TypeScript",
+  "n8n",
+  "PostgreSQL",
+  "Agentes de IA",
+  "RAG",
+];
 
 function CabecCracha({ escuro = false }: { escuro?: boolean }) {
   return (
@@ -24,8 +33,7 @@ function CabecCracha({ escuro = false }: { escuro?: boolean }) {
           escuro ? "bg-sobre-primario/25" : "bg-sobre-primario/30"
         }`}
       />
-      <span className="flex items-center justify-between gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.14em]">
-        <span>crachá</span>
+      <span className="flex items-center font-mono text-[10px] font-semibold uppercase tracking-[0.14em]">
         <span>full stack · automações</span>
       </span>
     </span>
@@ -75,14 +83,14 @@ export function CartaoFlutuante() {
             aria-hidden={virado}
             tabIndex={virado ? -1 : 0}
             aria-label={`Crachá de ${site.nome}. Toque para virar e ver contato`}
-            className={`cartao-face col-start-1 row-start-1 flex w-full flex-col overflow-hidden rounded-[24px] border border-linha bg-superficie text-left shadow-[0_18px_40px_rgba(10,13,17,0.18)] ${
+            className={`cartao-face cartao-frente col-start-1 row-start-1 flex w-full flex-col overflow-hidden rounded-[24px] border border-linha bg-superficie text-left shadow-[0_18px_40px_rgba(10,13,17,0.18)] ${
               virado ? "pointer-events-none" : ""
             }`}
           >
             <CabecCracha />
             <span className="flex flex-1 flex-col p-5">
               <span className="flex items-center gap-4">
-                <span className="relative block h-28 w-28 shrink-0 overflow-hidden rounded-[4px] sm:h-32 sm:w-32">
+                <span className="relative block h-28 w-28 shrink-0 overflow-hidden rounded-[14px] sm:h-32 sm:w-32">
                   <Image
                     src="/images/wallace.webp"
                     alt=""
@@ -96,10 +104,8 @@ export function CartaoFlutuante() {
                   <span className="block font-mono text-[10px] font-medium uppercase tracking-widest text-acento">
                     nome
                   </span>
-                  <span className="mt-0.5 block text-2xl font-extrabold leading-tight tracking-tight">
-                    Wallace
-                    <br />
-                    Pereira
+                  <span className="mt-0.5 block whitespace-nowrap text-[19px] font-extrabold leading-tight tracking-tight sm:text-[22px]">
+                    Wallace Pereira
                   </span>
                   <span className="mt-1 block text-sm text-grafite-suave">
                     Rio de Janeiro, Brasil
@@ -124,11 +130,11 @@ export function CartaoFlutuante() {
                 <span className="block font-mono text-[10px] font-medium uppercase tracking-widest text-acento">
                   stack
                 </span>
-                <span className="mt-2.5 flex flex-wrap gap-2">
+                <span className="mt-2.5 flex flex-wrap gap-1.5">
                   {STACK.map((item) => (
                     <span
                       key={item}
-                      className="rounded-full border border-linha bg-apoio px-3 py-1.5 text-[13px] font-semibold"
+                      className="whitespace-nowrap rounded-full border border-linha bg-apoio px-2 py-1.5 text-[11px] font-semibold sm:px-2.5 sm:text-xs"
                     >
                       {item}
                     </span>
@@ -163,7 +169,7 @@ export function CartaoFlutuante() {
                     href={`mailto:${site.email}`}
                     tabIndex={virado ? 0 : -1}
                     onClick={(e) => e.stopPropagation()}
-                    className="flex min-h-12 items-center justify-between rounded-[4px] bg-sobre-primario/10 px-4 transition hover:bg-sobre-primario/20"
+                    className="flex min-h-12 items-center justify-between rounded-[12px] bg-sobre-primario/10 px-4 transition hover:bg-sobre-primario/20"
                   >
                     E-mail
                     <span className="truncate pl-2 font-mono text-xs font-normal">
@@ -178,7 +184,7 @@ export function CartaoFlutuante() {
                     rel="noreferrer"
                     tabIndex={virado ? 0 : -1}
                     onClick={(e) => e.stopPropagation()}
-                    className="flex min-h-12 items-center justify-between rounded-[4px] bg-sobre-primario/10 px-4 transition hover:bg-sobre-primario/20"
+                    className="flex min-h-12 items-center justify-between rounded-[12px] bg-sobre-primario/10 px-4 transition hover:bg-sobre-primario/20"
                   >
                     LinkedIn
                     <span aria-hidden="true">↗</span>
@@ -191,7 +197,7 @@ export function CartaoFlutuante() {
                     rel="noreferrer"
                     tabIndex={virado ? 0 : -1}
                     onClick={(e) => e.stopPropagation()}
-                    className="flex min-h-12 items-center justify-between rounded-[4px] bg-sobre-primario/10 px-4 transition hover:bg-sobre-primario/20"
+                    className="flex min-h-12 items-center justify-between rounded-[12px] bg-sobre-primario/10 px-4 transition hover:bg-sobre-primario/20"
                   >
                     GitHub
                     <span aria-hidden="true">↗</span>
