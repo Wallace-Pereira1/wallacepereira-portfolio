@@ -1,16 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
+type ComViewTransition = Document & {
+  startViewTransition?: (callback: () => void) => {
+    ready: Promise<void>;
+    finished: Promise<void>;
+  };
+};
 
 export function BotaoTema() {
   const [escuro, setEscuro] = useState<boolean | null>(null);
+  const animando = useRef(false);
 
   useEffect(() => {
     setEscuro(document.documentElement.dataset.theme === "dark");
   }, []);
 
-  const alternar = () => {
-    const novo = escuro ? "light" : "dark";
+  const aplicar = (novo: "light" | "dark") => {
     document.documentElement.dataset.theme = novo;
     try {
       localStorage.setItem("tema", novo);
@@ -18,6 +25,86 @@ export function BotaoTema() {
       // Sem armazenamento disponível, o tema vale só para esta visita.
     }
     setEscuro(novo === "dark");
+  };
+
+  const alternar = (evento: React.MouseEvent<HTMLButtonElement>) => {
+    if (animando.current) return;
+    const novo = escuro ? "light" : "dark";
+    const reduzir = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    if (reduzir) {
+      aplicar(novo);
+      return;
+    }
+
+    const caixa = evento.currentTarget.getBoundingClientRect();
+    const x = caixa.left + caixa.width / 2;
+    const y = caixa.top + caixa.height / 2;
+    const raio = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y),
+    );
+    const doc = document as ComViewTransition;
+
+    if (doc.startViewTransition) {
+      animando.current = true;
+      const transicao = doc.startViewTransition(() => aplicar(novo));
+      transicao.ready
+        .then(() => {
+          document.documentElement.animate(
+            {
+              clipPath: [
+                `circle(0px at ${x}px ${y}px)`,
+                `circle(${raio}px at ${x}px ${y}px)`,
+              ],
+            },
+            {
+              duration: 650,
+              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+              pseudoElement: "::view-transition-new(root)",
+            },
+          );
+        })
+        .catch(() => undefined);
+      transicao.finished
+        .catch(() => undefined)
+        .finally(() => {
+          animando.current = false;
+        });
+      return;
+    }
+
+    // Alternativa leve sem View Transitions: círculo da cor do novo
+    // fundo expandindo a partir do sol/lua, tema aplicado no fim.
+    animando.current = true;
+    const circulo = document.createElement("div");
+    circulo.setAttribute("aria-hidden", "true");
+    circulo.style.cssText = [
+      "position:fixed",
+      "inset:0",
+      "z-index:9999",
+      "pointer-events:none",
+      `background:${novo === "dark" ? "#12161b" : "#f4f6f8"}`,
+      `clip-path:circle(0px at ${x}px ${y}px)`,
+    ].join(";");
+    document.body.appendChild(circulo);
+    const animacao = circulo.animate(
+      {
+        clipPath: [
+          `circle(0px at ${x}px ${y}px)`,
+          `circle(${raio}px at ${x}px ${y}px)`,
+        ],
+      },
+      { duration: 550, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" },
+    );
+    animacao.finished
+      .catch(() => undefined)
+      .finally(() => {
+        aplicar(novo);
+        circulo.remove();
+        animando.current = false;
+      });
   };
 
   return (
