@@ -8,6 +8,9 @@ import {
   siCursor,
   siGit,
   siGithub,
+  siJavascript,
+  siMake,
+  siMysql,
   siN8n,
   siNextdotjs,
   siNodedotjs,
@@ -18,6 +21,7 @@ import {
   siTailwindcss,
   siTypescript,
   siVercel,
+  siWhatsapp,
 } from "simple-icons";
 
 // Ícones de marca do pacote simple-icons (licença CC0 1.0, sem crédito
@@ -31,6 +35,9 @@ const iconesOficiais: Record<string, { path: string; cor: string }> = {
   siCursor: { path: siCursor.path, cor: "currentColor" },
   siGit: { path: siGit.path, cor: `#${siGit.hex}` },
   siGithub: { path: siGithub.path, cor: "currentColor" },
+  siJavascript: { path: siJavascript.path, cor: `#${siJavascript.hex}` },
+  siMake: { path: siMake.path, cor: `#${siMake.hex}` },
+  siMysql: { path: siMysql.path, cor: `#${siMysql.hex}` },
   siN8n: { path: siN8n.path, cor: `#${siN8n.hex}` },
   siNextdotjs: { path: siNextdotjs.path, cor: "currentColor" },
   siNodedotjs: { path: siNodedotjs.path, cor: `#${siNodedotjs.hex}` },
@@ -41,6 +48,7 @@ const iconesOficiais: Record<string, { path: string; cor: string }> = {
   siTailwindcss: { path: siTailwindcss.path, cor: `#${siTailwindcss.hex}` },
   siTypescript: { path: siTypescript.path, cor: `#${siTypescript.hex}` },
   siVercel: { path: siVercel.path, cor: "currentColor" },
+  siWhatsapp: { path: siWhatsapp.path, cor: `#${siWhatsapp.hex}` },
 };
 
 // Símbolos próprios para o que não tem logo oficial na biblioteca,
