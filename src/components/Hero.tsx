@@ -4,8 +4,8 @@ import { CartaoFlutuante } from "./CartaoFlutuante";
 
 export function Hero() {
   return (
-    <section id="topo" className="mx-auto max-w-6xl px-4 pb-8 pt-8 sm:px-6 sm:pb-10 sm:pt-14">
-      <div className="grid items-center gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10">
+    <section id="topo" className="mx-auto max-w-6xl px-4 pb-8 pt-8 sm:px-6 sm:pb-10 sm:pt-14 lg:pb-8 lg:pt-8">
+      <div className="grid items-center gap-6 lg:grid-cols-[1fr_auto] lg:gap-16">
         <div className="surgir">
           <p className="font-mono text-[11px] font-medium uppercase tracking-widest text-acento sm:text-xs">
             <RelogioRio /> · remoto ou híbrido · 5 anos de experiência
