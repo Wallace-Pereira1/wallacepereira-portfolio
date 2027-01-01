@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 
-// Mascote do Wallace: cogumelo vermelho de fone, gerado por ele em
-// 31/12/2026 e recortado dos quadros que ele mandou, sem fundo e sem
-// halo. Acompanha a visita animado, nunca estático: pisca, balança
+// Mascote do Wallace: cogumelo vermelho de fone, gerado e recortado
+// por ele em 31/12/2026. Os 8 quadros vieram da folha dele, só
+// separados aqui, sem fundo, sem borda branca e com os brilhinhos
+// das poses preservados. Acompanha a visita animado, nunca estático: pisca, balança
 // de leve, anda ao se mover, acena ao chegar, comemora no clique,
 // pensa e toma chá quando fica parado um tempo.
 // Desktop com ponteiro fino: segue o cursor com atraso suave,
@@ -62,7 +63,7 @@ export function Agentezinho() {
       "(hover: hover) and (pointer: fine)",
     ).matches;
 
-    const largura = 56;
+    const largura = 63;
     const altura = 67;
     let x = window.innerWidth - largura - 16;
     let y = window.innerHeight - altura - 18;
@@ -194,10 +195,10 @@ export function Agentezinho() {
     <div
       ref={ref}
       aria-hidden="true"
-      className="pointer-events-none fixed left-0 top-0 z-30 h-[67px] w-[56px] select-none transition-opacity duration-300"
+      className="pointer-events-none fixed left-0 top-0 z-30 h-[67px] w-[63px] select-none transition-opacity duration-300"
       style={{
         transform:
-          "translate3d(calc(100vw - 68px), calc(100dvh - 83px), 0)",
+          "translate3d(calc(100vw - 75px), calc(100dvh - 83px), 0)",
       }}
     >
       <div
@@ -208,7 +209,7 @@ export function Agentezinho() {
         <img
           src={`/images/cogumelo/${quadro}.webp`}
           alt=""
-          width={192}
+          width={216}
           height={229}
           draggable={false}
           className="agentezinho-bob h-full w-full object-contain drop-shadow-[0_4px_8px_rgba(10,13,17,0.22)]"
