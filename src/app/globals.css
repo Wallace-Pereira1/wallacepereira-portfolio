@@ -33,6 +33,7 @@
   color-scheme: light;
   --cor-aneis: rgba(85, 98, 112, 0.22);
   --cor-pontos: rgba(85, 98, 112, 0.42);
+  --cor-grade: rgba(85, 98, 112, 0.09);
 }
 
 :root[data-theme="dark"] {
@@ -61,6 +62,7 @@
   --color-bolha-alerta: #2a3440;
   --cor-aneis: rgba(168, 182, 195, 0.2);
   --cor-pontos: rgba(168, 182, 195, 0.4);
+  --cor-grade: rgba(168, 182, 195, 0.08);
 }
 
 /* Ícone do botão de tema: lua no claro, sol no escuro */
@@ -88,7 +90,13 @@ html {
 }
 
 body {
-  background: var(--color-fundo);
+  /* Fundo em grade quadriculada sutil, nos dois temas, sem pesar na leitura */
+  background-color: var(--color-fundo);
+  background-image:
+    linear-gradient(to right, var(--cor-grade) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--cor-grade) 1px, transparent 1px);
+  background-size: 56px 56px;
+  background-position: center top;
   color: var(--color-grafite);
   font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;

@@ -1,5 +1,6 @@
 // Stack agrupada por frente. O campo icone aponta para um ícone do
-// pacote simple-icons ou para um símbolo próprio em components/Stack.tsx.
+// pacote simple-icons ou para um símbolo próprio em
+// components/IconeStack.tsx. Só entra stack confirmada do Wallace.
 export type Frente = {
   id: string;
   nome: string;
@@ -13,6 +14,7 @@ export const frentes: Frente[] = [
     itens: [
       { nome: "React", icone: "siReact" },
       { nome: "Angular", icone: "siAngular" },
+      { nome: "Next.js", icone: "siNextdotjs" },
       { nome: "TypeScript", icone: "siTypescript" },
       { nome: "Tailwind CSS", icone: "siTailwindcss" },
     ],
@@ -23,8 +25,8 @@ export const frentes: Frente[] = [
     itens: [
       { nome: "Node.js", icone: "siNodedotjs" },
       { nome: "PostgreSQL", icone: "siPostgresql" },
-      { nome: "Python", icone: "siPython" },
       { nome: "Supabase", icone: "siSupabase" },
+      { nome: "Python", icone: "siPython" },
       { nome: "APIs REST", icone: "simbolo-api" },
     ],
   },
@@ -34,15 +36,19 @@ export const frentes: Frente[] = [
     itens: [
       { nome: "n8n", icone: "siN8n" },
       { nome: "Agentes de IA", icone: "simbolo-agente" },
+      { nome: "RAG", icone: "simbolo-rag" },
       { nome: "Webhooks", icone: "simbolo-webhook" },
       { nome: "Integrações CRM e ERP", icone: "simbolo-integracao" },
     ],
   },
   {
     id: "entrega",
-    nome: "Entrega",
+    nome: "Entrega e ferramentas",
     itens: [
       { nome: "Git", icone: "siGit" },
+      { nome: "GitHub", icone: "siGithub" },
+      { nome: "Claude Code", icone: "siClaudecode" },
+      { nome: "Codex", icone: "simbolo-codex" },
       { nome: "Vercel", icone: "siVercel" },
       { nome: "Cloudflare", icone: "siCloudflare" },
     ],
