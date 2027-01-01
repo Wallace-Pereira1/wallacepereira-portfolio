@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-// Mascote do Wallace: cogumelo vermelho de fone, gerado e recortado
+// Mushinho, mascote do Wallace: cogumelo vermelho de fone, gerado e recortado
 // por ele em 31/12/2026. Guia falante da página, sem virar chat:
 // no desktop ele segue o mouse andando atrás do cursor, deslocado
 // para não cobrir o clique, e quando o mouse para ele anda até a
@@ -71,7 +71,7 @@ const ALVOS: { id: AlvoId; seletor: string; pouso: "topo" | "baixo" }[] = [
 // cliente, resultado ou disponibilidade. Sem travessão.
 const FALAS: Record<Idioma, Record<AlvoId, string>> = {
   pt: {
-    topo: "Oi, eu acompanho o Wallace por aqui.",
+    topo: "Oi, eu sou o Mushinho e acompanho o Wallace por aqui.",
     cracha: "Oi! Toca no crachá que ele vira.",
     fluxo: "Mensagem entra, valida na fonte, humano ajuda.",
     dores: "Três dores que já saíram da operação.",
@@ -84,7 +84,7 @@ const FALAS: Record<Idioma, Record<AlvoId, string>> = {
     contato: "Quer falar com ele? O caminho tá aqui.",
   },
   en: {
-    topo: "Hi, I keep Wallace company around here.",
+    topo: "Hi, I am Mushinho and I keep Wallace company around here.",
     cracha: "Hi! Tap the badge and it flips.",
     fluxo: "Message in, checked at source, human helps.",
     dores: "Three pains already out of the operation.",
@@ -119,34 +119,34 @@ const FATOS: Record<Idioma, string[]> = {
 
 const TEXTOS = {
   pt: {
-    abrirMenu: "Abrir menu do cogumelo guia",
-    fecharMenu: "Fechar menu do cogumelo guia",
-    fecharFala: "Fechar fala do cogumelo",
-    mostrar: "Mostrar o cogumelo guia",
+    abrirMenu: "Abrir menu do Mushinho",
+    fecharMenu: "Fechar menu do Mushinho",
+    fecharFala: "Fechar fala do Mushinho",
+    mostrar: "Mostrar o Mushinho",
     projetos: "Ver projetos",
     simulacao: "Testar uma simulação",
     falar: "Falar com o Wallace",
     fato: "Um fato rápido",
     calar: "Calar falas",
     ouvir: "Ouvir falas",
-    esconder: "Esconder cogumelo",
+    esconder: "Esconder o Mushinho",
     voltei: "Voltei a falar. Toca em mim para atalhos.",
-    menuRotulo: "Atalhos do cogumelo guia",
+    menuRotulo: "Atalhos do Mushinho",
   },
   en: {
-    abrirMenu: "Open the mushroom guide menu",
-    fecharMenu: "Close the mushroom guide menu",
-    fecharFala: "Close the mushroom message",
-    mostrar: "Show the mushroom guide",
+    abrirMenu: "Open Mushinho menu",
+    fecharMenu: "Close Mushinho menu",
+    fecharFala: "Close Mushinho message",
+    mostrar: "Show Mushinho",
     projetos: "See projects",
     simulacao: "Try a simulation",
     falar: "Talk to Wallace",
     fato: "A quick fact",
     calar: "Mute messages",
     ouvir: "Unmute messages",
-    esconder: "Hide the mushroom",
+    esconder: "Hide Mushinho",
     voltei: "I can talk again. Tap me for shortcuts.",
-    menuRotulo: "Mushroom guide shortcuts",
+    menuRotulo: "Mushinho shortcuts",
   },
 } as const;
 
